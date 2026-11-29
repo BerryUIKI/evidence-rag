@@ -2,8 +2,8 @@
 
 Research RAG system for evidence-driven adaptive retrieval.
 
-**Status:** Phase 0 — specification and research planning complete. No code.
-**Next gate:** architecture review (`docs/architecture/`), then Week 1 reading.
+**Status:** Phase 0 complete — specification, research planning and architecture decided. No code.
+**Next:** Week 1 — attempt the torch install (decides whether B2 exists), then read TACER's body.
 
 ---
 
@@ -81,13 +81,17 @@ docs/research/                           # research planning (see its README for
 ├── datasets/                            # audit plan, licence matrix, checks, Gate 2 evidence
 └── publication/contribution_boundary.md # what the paper may and may not claim
 
-docs/architecture/                       # input to the architecture review (not the review)
-├── README.md                            # status, how to use, what is deliberately missing
+docs/architecture/                       # architecture: brief + review outcome
+├── README.md                            # what the brief was, what the review concluded
+├── review.md                            # THE OUTCOME: env facts, cost model, per-decision reasoning
+├── adr/                                 # ADR-001..010, one per decision
 ├── constraints.md                       # hard requirements: violation invalidates results
-├── decision_register.md                 # A-01..A-10: what must be decided, options, criteria
+├── decision_register.md                 # A-01..A-10: the input, preserved with no recommendations
 ├── open_questions.md                    # Q-01..Q-08: gaps in the spec that block design
 └── invariants.md                        # runtime properties, written to become tests
 ```
+
+**Architecture is decided** ([review.md](docs/architecture/review.md), [ADRs](docs/architecture/adr/)): one package with four layers, scored-docid retriever with a separate document store, SQLite + FTS5 for BM25, a thin cached Anthropic client, one agent loop with memory as a strategy, three-stage evaluation, append-only JSONL runner, external environment only, and repeats for agent conditions. The review also found that **dense retrieval may not be buildable on this machine** — `torch` is not installed, Python 3.14 is the only interpreter, and B2 gates most of the baseline ladder.
 
 `schemas/per_query_result.json` and `configs/schema.json` are the two Week 1 artifacts that land early, because they are the ones every later baseline depends on and the ones that cannot be retrofitted cheaply. Together they cover the two directions of comparability: the schema fixes what a *result* looks like, the config schema fixes what an *experiment* looks like, and `configs/validate.py` turns §7.1's "equivalent budgets" from a promise into a check that fails the build.
 
@@ -98,7 +102,7 @@ python configs/validate.py
 
 The implementation tree (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `logs/`, `reports/`) is still deferred; the reasoning is in `DECISIONS.md` D-002.
 
-**Architecture is not decided.** `docs/architecture/` lists the ten decisions the architecture review must make and the eight questions the specification leaves open. Nothing in this repository presumes an answer to any of them, and no code has been written.
+**Architecture is decided.** `docs/architecture/review.md` records the outcome and `docs/architecture/adr/` holds one record per decision. The decisions were taken against measured environment facts, not preferences.
 
 Two rules from §13 are worth knowing before the tree exists:
 

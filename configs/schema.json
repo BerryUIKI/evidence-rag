@@ -262,6 +262,12 @@
           "description": "Null only where the condition is fully deterministic. Section 14.1 requires a seed 'where applicable'; this field makes the applicability a decision the author must state."
         },
         "deterministic": { "type": "boolean", "default": false },
+        "repeats": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "How many times this condition runs each query. Added by ADR-010: agent conditions are non-deterministic even at fixed settings, so they run repeats and the analysis averages them, reporting the across-repeat variance separately. Deterministic conditions (no LLM in the retrieval path) stay at 1. The count is a per-condition property because it is part of what makes the comparison fair."
+        },
         "concurrency": { "type": ["integer", "null"], "minimum": 1 }
       }
     },

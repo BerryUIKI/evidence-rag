@@ -15,12 +15,10 @@
     "config_version": "1.0.0",
     "name": "b11_esar_broken",
     "comparison_family": "bcp-core",
-
     "condition": {
       "baseline_id": "B8",
       "variant_id": "full"
     },
-
     "dataset": {
       "id": "Tevatron/browsecomp-plus",
       "version": "9a1f3e7",
@@ -28,63 +26,55 @@
       "license_acknowledged": false,
       "license_id": "research-only"
     },
-
     "corpus": {
       "id": "browsecomp-plus-corpus",
       "version": "9a1f3e7",
       "document_count": 100195,
       "docid_namespace": "browsecomp-plus-corpus"
     },
-
     "model": {
       "provider": "anthropic",
-      "name": "claude-opus-5",
+      "name": "claude-opus-5-5",
       "context_window": 200000
     },
-
     "prompt": {
       "version": "esar-v1"
     },
-
     "retriever": {
       "type": "hybrid",
       "id": "bm25+dense-hybrid",
       "top_k": 5
     },
-
     "reranker": {
       "enabled": true,
       "top_k": 5
     },
-
     "budget": {
       "max_retrieval_calls": -1,
       "max_input_tokens": 24000
     },
-
     "tools": {
-      "available": ["search", "structured_evidence_state", "scratchpad"]
+      "available": [
+        "search",
+        "structured_evidence_state",
+        "scratchpad"
+      ]
     },
-
     "evaluation": {
       "config_id": "eval-bcp-v1"
     },
-
     "execution": {
       "seed": 7
     },
-
     "output": {
       "log_path": "logs/bcp/b11/"
     },
-
     "equivalence_overrides": [
       {
         "field": "model.version",
         "reason": "n/a"
       }
     ],
-
     "unexpected_section": "should be rejected"
   }
 }

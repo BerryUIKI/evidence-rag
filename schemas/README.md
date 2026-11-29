@@ -8,6 +8,8 @@ Machine-checkable definitions that Phase 1 depends on. Both files here exist bec
 | `examples/` | Two valid records and one deliberately invalid fixture | — |
 | `validate.py` | Validates records; also asserts the invalid fixture is rejected | — |
 
+**Current schema version: `1.1.0`.** See the change history at the end.
+
 ## Why this schema exists
 
 §10 of the specification requires paired bootstrap confidence intervals, Holm correction, hop-stratified analysis, and per-query retention. §9.6 requires a 2×2 crossing of retrieval success against answer correctness. §9.2 requires a duplicate-retrieval rate. §7.1 requires that budgets be *equivalent*.
@@ -44,6 +46,41 @@ Exit code is 0 only when every record validates *and* the invalid fixture is rej
 
 The only dependency beyond the standard library is `jsonschema`.
 
-## Not yet written
+## Not in this directory
 
-`configs/schema.json` (§13, §14.1) is the other Week 1 artifact and is not in this commit. It is where the eight reproducibility categories of §14.1 become required fields of a config rather than a checklist someone is trusted to remember.
+`configs/schema.json` (§13, §14.1) lives at [../configs/schema.json](../configs/schema.json).
+It is where the eight reproducibility categories of §14.1 become required fields
+of a config rather than a checklist someone is trusted to remember.
+
+## Change history
+
+### 1.1.0 — 2026-11-30
+
+**Added `repeat_index` (required, integer ≥ 0).**
+
+Origin: [ADR-010](../docs/architecture/adr/010-determinism.md). The architecture
+review determined that agent conditions (B9, B10, B11) are non-deterministic even
+at a fixed configuration, because action selection is an LLM call. One observation
+per query would carry the condition's own variance as noise, and the MDE would be
+computed on a variance that understates the true one. Repeats were adopted at
+$2,171 for the full run — affordable.
+
+**The consequence for anything reading records: records are no longer unique per
+(query, condition).** The analysis must aggregate repeats before pairing:
+
+```
+analysis_value = mean over repeats
+reported       = variance across repeats   (never averaged away)
+```
+
+`docs/architecture/invariants.md` INV-13 was amended to INV-13′ in the same
+change. An analysis written against 1.0.0 that assumes one record per
+(query, condition) is wrong under 1.1.0, and that silent breakage is what the
+version field exists to make visible.
+
+No records existed under 1.0.0, so no migration was needed. Two example records
+were updated and the invalid fixture was kept accurate.
+
+### 1.0.0 — 2026-11-30
+
+Initial schema.

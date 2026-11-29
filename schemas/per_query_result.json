@@ -10,6 +10,7 @@
     "record_id",
     "run_id",
     "comparison_group_id",
+    "repeat_index",
     "query",
     "condition",
     "provenance",
@@ -24,7 +25,7 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "const": "1.0.0",
+      "const": "1.1.0",
       "description": "Version of this schema the record conforms to. Bump the schema and the const together; records are never silently reinterpreted."
     },
     "record_id": {
@@ -42,6 +43,12 @@
       "minLength": 1,
       "description": "Shared across every condition evaluated on the same query with the same budget and sample. This is the join key for the paired analyses in spec section 10. A record whose comparison_group_id exists in only one condition cannot enter a paired comparison and must be reported as unpaired.",
       "examples": ["bcp-pilot-v1::q00042::calls10"]
+    },
+    "repeat_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Which repeat of this (query, condition) the record is. Deterministic conditions use 0 only; agent conditions run several repeats because their action selection is an LLM call and therefore not deterministic even at a fixed configuration. Repeats are averaged before pairing; the variance across them is reported separately, never averaged away. Added in schema 1.1.0 by ADR-010. There is deliberately no upper bound here: the count is a config property (execution.repeats) and enforcement belongs to the runner, not to a per-record constraint.",
+      "examples": [0, 1, 2]
     },
 
     "query": {

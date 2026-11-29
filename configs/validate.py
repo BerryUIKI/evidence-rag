@@ -66,6 +66,7 @@ EQUIVALENCE_FIELDS = [
     "budget.max_input_tokens",
     "budget.max_output_tokens",
     "budget.max_rounds",
+    "execution.repeats",
     "tools.source_metadata_fields",
     "evaluation.config_id",
 ]

@@ -10,11 +10,11 @@
     "unknown_top_level_field: additionalProperties is false at the top level"
   ],
   "record": {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "record_id": "not-a-uuid",
     "run_id": "bad-run",
     "comparison_group_id": "bcp-pilot-v1::q00042::calls3",
-
+    "repeat_index": 0,
     "query": {
       "query_id": "b821b2f9d7c1a0e4",
       "benchmark": "browsecomp_plus",
@@ -23,12 +23,10 @@
       "hop_count": null,
       "pilot_sample_id": "bcp-pilot-v1"
     },
-
     "condition": {
       "baseline_id": "B8",
       "variant_id": "full"
     },
-
     "provenance": {
       "dataset_version": "v1",
       "corpus_id": "corpus",
@@ -43,7 +41,6 @@
       "config_path": "configs/x.yaml",
       "seed": 0
     },
-
     "budget": {
       "retrieval_calls_used": "one",
       "retrieval_calls_cap": 3,
@@ -51,7 +48,6 @@
       "output_tokens": 10,
       "token_cap": 1000
     },
-
     "retrieval": {
       "docid_namespace": "browsecomp-plus-corpus",
       "events": [
@@ -59,35 +55,35 @@
           "step": 0,
           "action_type": "stop",
           "query_issued": "q",
-          "returned_docids": ["doc-1"]
+          "returned_docids": [
+            "doc-1"
+          ]
         }
       ],
-      "final_docids": ["doc-1"]
+      "final_docids": [
+        "doc-1"
+      ]
     },
-
     "evidence": {
       "gold_available": false,
-      "gold_docids": ["doc-1"],
+      "gold_docids": [
+        "doc-1"
+      ],
       "gold_annotation_source": "benchmark_original"
     },
-
     "answer": {
       "text": "an answer"
     },
-
     "judgement": {
       "correct": true
     },
-
     "stop": {
       "reason": "budget_exhausted"
     },
-
     "runtime": {
       "started_at": "2026-12-10T09:04:51Z",
       "latency_ms": 100
     },
-
     "unknown_top_level_field": "should be rejected"
   }
 }

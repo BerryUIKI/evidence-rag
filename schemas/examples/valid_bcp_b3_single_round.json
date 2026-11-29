@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "record_id": "8f1c2b40-5a3e-4c11-9d77-2b6f0e4a1c01",
   "run_id": "2026-12-08T10-12-03Z__bcp__B3__pilot-v1",
   "comparison_group_id": "bcp-pilot-v1::q00042::calls3",
-
+  "repeat_index": 0,
   "query": {
     "query_id": "b821b2f9d7c1a0e4",
     "benchmark": "browsecomp_plus",
@@ -12,12 +12,10 @@
     "hop_count": null,
     "pilot_sample_id": "bcp-pilot-v1"
   },
-
   "condition": {
     "baseline_id": "B3",
     "variant_id": "full"
   },
-
   "provenance": {
     "dataset_version": "Tevatron/browsecomp-plus@9a1f3e7",
     "dataset_sha256": null,
@@ -34,7 +32,6 @@
     "config_hash": "5e10a3c8f97b246d01ce8a54b3d7920f6e4c18ba27d5039fc164e8a2b70d9c34",
     "seed": null
   },
-
   "budget": {
     "retrieval_calls_used": 1,
     "retrieval_calls_cap": 3,
@@ -43,7 +40,6 @@
     "token_cap": 24000,
     "budget_exceeded": false
   },
-
   "retrieval": {
     "docid_namespace": "browsecomp-plus-corpus",
     "events": [
@@ -70,10 +66,13 @@
     ],
     "evidence_text_used": true
   },
-
   "evidence": {
     "gold_available": true,
-    "gold_docids": ["doc-0018473", "doc-0009214", "doc-0044102"],
+    "gold_docids": [
+      "doc-0018473",
+      "doc-0009214",
+      "doc-0044102"
+    ],
     "evidence_docids": [
       "doc-0018473",
       "doc-0009214",
@@ -84,13 +83,14 @@
     ],
     "gold_annotation_source": "benchmark_original"
   },
-
   "answer": {
     "text": "The method is speculative decoding with a distilled drafter.",
     "extracted_answer": "speculative decoding",
-    "citations": ["doc-0018473", "doc-0009214"]
+    "citations": [
+      "doc-0018473",
+      "doc-0009214"
+    ]
   },
-
   "judgement": {
     "correct": true,
     "judge_type": "llm",
@@ -98,19 +98,16 @@
     "judge_confidence": 0.93,
     "judge_rationale": "The extracted answer matches the reference answer modulo an acceptable descriptor."
   },
-
   "stop": {
     "reason": "fixed_rounds_complete",
     "step": 0,
     "detail": "Single-round baseline: one retrieval, then synthesis."
   },
-
   "runtime": {
     "started_at": "2026-12-08T10:12:03.441Z",
     "latency_ms": 8340,
     "cost_usd": 0.0412
   },
-
   "extensions": {},
   "notes": null
 }

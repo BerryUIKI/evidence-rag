@@ -211,3 +211,86 @@ present in every member of a family.** It caught B9's narrower tool set because
 that was asymmetric. It could not catch a missing action that all conditions
 lacked. Symmetry is not correctness, and the human review of the action list is
 what caught this one.
+
+---
+
+## D-009 — Architecture review outcome: ten ADRs
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** all future implementation
+
+**Context.** The architecture brief in `docs/architecture/` listed ten decisions
+and eight open questions and deliberately named no preferences. The review has
+now been conducted; its record is `docs/architecture/review.md` and its outcomes
+are ADR-001 … ADR-010 in `docs/architecture/adr/`.
+
+**Decisions, in brief:**
+
+| ID | Decision |
+|---|---|
+| A-01 | One package, four layers (`core`, `adapters`, `evaluation`, `runner`), layering enforced by an import test rather than by packaging |
+| A-02 | Retriever returns scored docids; text comes from a separate document store; reranking is not a retrieval call |
+| A-03 | Documents in SQLite, BM25 via FTS5 (already compiled in), document-level granularity; dense retrieval conditional on resolving torch |
+| A-04 | Thin Anthropic client with a content-addressed cache keyed on model version + prompt + params + tool set |
+| A-05 | One loop; memory is a narrow `render()` strategy; capabilities are a declared set that generates the tool list |
+| A-06 | Budget checked in the loop, asserted in the retriever, verified from the record |
+| A-07 | Three stages: run (correctness null) → judge (cached by record+judge) → analyse (coverage computed, never stored) |
+| A-08 | Append-only JSONL, resumable by key, one writer per file |
+| A-09 | External environment only in Phase 1; the interface stays environment-agnostic |
+| A-10 | Repeats adopted for agent conditions; aggregation by mean with variance reported |
+
+**Consequences that touch existing artefacts.**
+
+1. **`schemas/per_query_result.json` bumped 1.0.0 → 1.1.0**, adding a required
+   `repeat_index`. ADR-010 concluded that agent conditions are non-deterministic
+   even at fixed settings and adopted three repeats at $2,171 for a full run. A
+   record is therefore no longer unique per (query, condition). Example records
+   and the invalid fixture were updated.
+2. **`invariants.md` INV-13 amended to INV-13′.** The old form was explicitly
+   unsatisfiable once repeats were adopted, and said so.
+3. **`configs/schema.json` gained `execution.repeats`**, and
+   `configs/validate.py` now includes it in the equality check — repeats are part
+   of what makes a comparison fair, not an implementation detail.
+4. **Model ids in the example configs corrected** to `claude-opus-5-5`. The
+   previous `claude-opus-5` with a date suffix was both a different model and a
+   higher price ($5/$25 vs $4/$20); the cost model in `review.md` is computed on
+   the corrected one. Sampling params were replaced with `effort: medium`,
+   because temperature is rejected on Opus 5.5.
+
+**The largest finding is not in the register.** Dense retrieval (B2) needs an
+embedding model, which needs `torch`, which is not installed and has no
+guaranteed wheel on Python 3.14 — and this machine has no other Python. B2 is a
+prerequisite for B3, B4, B5 and every agent condition, so this is a Gate 3a
+risk discovered at review time. ADR-003 sets out three escalating options and
+records the deviation that applies if all fail. **The first task of Week 1
+implementation is to attempt the install**, because it costs five minutes and
+decides whether B2 exists.
+
+---
+
+## D-010 — Research design now lives in `docs/research/`, code does not exist yet
+
+*(Superseded by D-006 for the directory question; this entry records only the
+verification state at the end of planning.)*
+
+**Date:** 2026-11-30
+**Status:** Informational
+
+**State at the end of Phase 0:**
+
+- Specification: v1.1, frozen.
+- Research planning: complete to the extent possible without reading papers or
+  touching data. `docs/research/README.md` maps every spec deliverable to a path
+  and a status.
+- Architecture: decided (D-009).
+- Code: **none**.
+- Datasets: **not downloaded**.
+
+**What is genuinely missing, as opposed to merely unstarted:** five paper
+reviews are skeletons whose notes say so; TACER's body has not been read and it
+carries the single question that decides the contribution boundary; no dataset
+check has been run; the evidence state schema is v0 and provisional.
+
+None of those can be produced by writing more documents. They require reading,
+installing, and measuring — which is what Phase 1 is.

@@ -25,11 +25,11 @@
   },
   "model": {
     "provider": "anthropic",
-    "name": "claude-opus-5",
-    "version": "claude-opus-5-2026-08-14",
+    "name": "claude-opus-5-5",
+    "version": "claude-opus-5-5",
     "context_window": 200000,
     "params": {
-      "temperature": 0.0,
+      "effort": "medium",
       "max_output_tokens": 1024
     }
   },
@@ -91,7 +91,8 @@
   "execution": {
     "seed": 13,
     "deterministic": false,
-    "concurrency": 8
+    "concurrency": 8,
+    "repeats": 3
   },
   "output": {
     "per_query_result_path": "experiments/retrieval/bcp/b9/per_query.jsonl",

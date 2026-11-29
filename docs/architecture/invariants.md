@@ -176,20 +176,32 @@ paired(A, B) requires comparison_group_id values present in both A and B
 unpaired records must be reported, not silently dropped.
 **Source:** `schemas/per_query_result.json` `comparison_group_id` description.
 
-### INV-13 — One record per (query, condition)
+### INV-13′ — Records are unique per (query, condition, repeat); repeats are aggregated before pairing
+
+*Amended 2026-11-30 by [ADR-010](adr/010-determinism.md). The previous form
+required one record per (query, condition) and was not satisfiable once agent
+conditions adopted repeats.*
 
 ```
-unique (comparison_group_id, baseline_id, variant_id)
+unique (comparison_group_id, baseline_id, variant_id, repeat_index)
+analysis groups by (comparison_group_id, baseline_id, variant_id) after aggregating repeats
 ```
 
 **Scope:** global.
-**On failure:** with repeats, the paired analysis either double-counts or picks
-arbitrarily.
-**This invariant is currently **not** satisfiable if A-10 concludes that agent
-conditions need repeated runs.** If repeats are adopted, this invariant must be
-replaced with an aggregation rule, and `evaluation_protocol.md` §5 must say how
-repeats combine. Flagged rather than resolved.
-**Source:** `decision_register.md` A-10, criterion 3.
+**On failure:** a duplicate repeat index makes the aggregation double-count one
+run; a missing repeat makes the aggregate cover a different n and the paired test
+compares unequal sample sizes.
+
+**Aggregation rule** (from ADR-010):
+
+```
+analysis_value = mean over repeats      # this enters the paired test
+reported        = variance across repeats   # reported per condition, never averaged away
+```
+
+Repeats apply to agent conditions (B9, B10, B11). Deterministic conditions (B1, B2,
+B3) get `repeat_index: 0` only.
+**Source:** `decision_register.md` A-10 criterion 3; ADR-010.
 
 ---
 
