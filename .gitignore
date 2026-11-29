@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data — corpora are large and licensed; never commit them
+datasets/
+!datasets/README.md
+
+# Experiment artifacts
+logs/
+experiments/**/runs/
+reports/**/*.html
+*.sqlite
+*.db
+
+# Model and retrieval caches
+.cache/
+*.faiss
+*.index
+*.pkl
+
+# Secrets
+.env
+.env.*
+*.key
+credentials*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

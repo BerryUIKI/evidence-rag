@@ -1,0 +1,88 @@
+# Evidence-RAG
+
+Research RAG system for evidence-driven adaptive retrieval.
+
+**Status:** Phase 0 — specification. No code yet.
+
+---
+
+## What this is
+
+A research project on whether explicitly maintaining an **evidence state** and adapting retrieval actions from it improves multi-document reasoning under a constrained retrieval budget. The proposed method is called **ESAR** (Evidence-State Adaptive Retrieval).
+
+The project has two tracks with different success criteria, and they must not be conflated:
+
+- **Product** — a practical research assistant over local knowledge bases and external research sources.
+- **Research** — a method paper with a falsifiable contribution, controlled comparisons, and ablations.
+
+Product features are not evidence of an academic contribution.
+
+---
+
+## Where the work currently stands
+
+Phase 0 is complete: the research design has been reviewed, revised, and frozen at v1.1. **Nothing has been implemented.** The repository contains specifications only.
+
+Phase 1 (six weeks) is not yet started. It is a feasibility study — literature, dataset audit, task specification, baselines, pilot, gate review — and its explicit purpose is to decide whether ESAR is worth implementing, not to implement it. The handoff document states this repeatedly and the prohibition is deliberate: do not begin a large autonomous ESAR agent before the Phase 1 gates are cleared.
+
+---
+
+## The question this project is trying to answer
+
+> How can a RAG system dynamically plan and refine retrieval actions based on the evidence already acquired and the information gaps that remain unresolved, in order to improve multi-document reasoning under a constrained retrieval budget?
+
+The answer the project is **not** looking for: "adaptive retrieval beats fixed-round retrieval." That comparison is nearly tautological, because fixed-round retrieval is a deliberately weak control. The comparison that matters is against a **strong LLM agent with the same tools and the same budget that lacks a structured evidence state** (B9), and against **that agent plus a docid blacklist** (B10). If the trivial deduplication baseline captures most of the gain, the contribution is bookkeeping, not a mechanism.
+
+This is the single most important design decision in the project, and it is why the baseline table runs to B11 rather than B8.
+
+---
+
+## Reading order
+
+For anyone picking this up cold:
+
+1. **[docs/spec/v1.1-engineering-handoff.md](docs/spec/v1.1-engineering-handoff.md)** — the current specification. Read the Change Log at the top first; it states what changed from v1.0 and why, in five minutes.
+2. **[docs/reviews/review-of-v1.0.md](docs/reviews/review-of-v1.0.md)** — the review that produced v1.1. Useful for understanding which design choices are load-bearing and which are inherited habit.
+3. **[docs/reviews/revision-proposal-v1.0-to-v1.1.md](docs/reviews/revision-proposal-v1.0-to-v1.1.md)** — the applied edit list. Read item B2 if you want to know why SC-RAG is cited but not characterised.
+
+---
+
+## Repository layout
+
+```
+docs/
+├── spec/
+│   ├── v1.0-engineering-handoff.md      # original handoff, as received
+│   └── v1.1-engineering-handoff.md      # current; supersedes v1.0
+└── reviews/
+    ├── review-of-v1.0.md                # review of the v1.0 design
+    └── revision-proposal-v1.0-to-v1.1.md # edit list applied in v1.1
+```
+
+The implementation tree specified in §13 of the handoff (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `schemas/`, `configs/`, `logs/`, `reports/`, plus `DECISIONS.md`) is **not created yet**. It is created at the start of Phase 1, per §11 Week 1 and §15 Task 1 of the specification.
+
+Two rules from §13 are worth knowing before the tree exists:
+
+- `methods/esar/` starts as a README and a schema file only. The six subpackages in the conceptual architecture are created after Gate 4, not before.
+- `schemas/per_query_result.json` is a Week 1 deliverable. Without it, each baseline invents its own log format and the pilot's paired comparisons require re-running everything.
+
+---
+
+## Version history
+
+| Version | Date | Status |
+|---|---|---|
+| v1.0 | 2026-11-29 | Superseded. Original engineering handoff. |
+| v1.1 | 2026-11-30 | **Current.** Applies the full revision list: B9/B10 controls, falsifiable hypotheses, endpoint calibration gate, MDE analysis, tiered ablations, 2×2 outcome reporting, re-sequenced Phase 1. |
+
+Document changes are recorded in `DECISIONS.md` once Phase 1 begins. Until then, the Change Log at the head of each spec version is the record.
+
+---
+
+## Known open items
+
+These are recorded so they are not discovered twice:
+
+- **SC-RAG is closed access and cannot be read** (DOI `10.1016/j.ipm.2025.104369`; no abstract in any index, no open copy). The specification handles this by containment rather than by waiting — no priority claim is made over it, its unknown cells are marked unknown, and Gate 1 is decidable without it. If access ever becomes available, §6.1 and the contribution boundary are revised.
+- **The primary endpoint is not yet chosen.** It is selected in Week 2 by a measured calibration of how much headroom exists — not by preference. On BrowseComp-Plus, with 2.9 gold documents per query, recall may saturate well before the agent's typical budget, leaving nothing to demonstrate.
+- **No minimum detectable effect has been estimated yet.** It is a Week 3 deliverable and it can invalidate the design; that is the point of doing it early.
