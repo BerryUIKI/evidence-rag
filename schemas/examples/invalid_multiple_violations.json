@@ -1,0 +1,93 @@
+{
+  "description": "Negative case: multiple schema violations, used to verify the schema actually rejects malformed records rather than accepting anything shaped roughly right.",
+  "expected_violations": [
+    "condition/baseline_id: B8 is not in the enum (it is intentionally unassigned)",
+    "budget/retrieval_calls_used: string instead of integer",
+    "evidence/gold_docids: non-empty while gold_available is false (cross-field constraint)",
+    "retrieval/events/0/action_type: 'stop' is not an action; termination belongs in the stop object",
+    "judgement: required property judge_type is absent",
+    "provenance/retriever_config_hash: not a 64-char lowercase hex digest",
+    "unknown_top_level_field: additionalProperties is false at the top level"
+  ],
+  "record": {
+    "schema_version": "1.0.0",
+    "record_id": "not-a-uuid",
+    "run_id": "bad-run",
+    "comparison_group_id": "bcp-pilot-v1::q00042::calls3",
+
+    "query": {
+      "query_id": "b821b2f9d7c1a0e4",
+      "benchmark": "browsecomp_plus",
+      "split": "pilot",
+      "query_text": "test query",
+      "hop_count": null,
+      "pilot_sample_id": "bcp-pilot-v1"
+    },
+
+    "condition": {
+      "baseline_id": "B8",
+      "variant_id": "full"
+    },
+
+    "provenance": {
+      "dataset_version": "v1",
+      "corpus_id": "corpus",
+      "model_name": "m",
+      "model_version": "1",
+      "prompt_version": "p",
+      "retriever_id": "r",
+      "retriever_config_hash": "NOT-A-HASH",
+      "reranker_id": null,
+      "reranker_config_hash": null,
+      "eval_config_id": "e",
+      "config_path": "configs/x.yaml",
+      "seed": 0
+    },
+
+    "budget": {
+      "retrieval_calls_used": "one",
+      "retrieval_calls_cap": 3,
+      "input_tokens": 100,
+      "output_tokens": 10,
+      "token_cap": 1000
+    },
+
+    "retrieval": {
+      "docid_namespace": "browsecomp-plus-corpus",
+      "events": [
+        {
+          "step": 0,
+          "action_type": "stop",
+          "query_issued": "q",
+          "returned_docids": ["doc-1"]
+        }
+      ],
+      "final_docids": ["doc-1"]
+    },
+
+    "evidence": {
+      "gold_available": false,
+      "gold_docids": ["doc-1"],
+      "gold_annotation_source": "benchmark_original"
+    },
+
+    "answer": {
+      "text": "an answer"
+    },
+
+    "judgement": {
+      "correct": true
+    },
+
+    "stop": {
+      "reason": "budget_exhausted"
+    },
+
+    "runtime": {
+      "started_at": "2026-12-10T09:04:51Z",
+      "latency_ms": 100
+    },
+
+    "unknown_top_level_field": "should be rejected"
+  }
+}

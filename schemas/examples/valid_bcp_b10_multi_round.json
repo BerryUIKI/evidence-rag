@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "record_id": "2d7a91e5-4c08-4f3a-b6d2-91e05c7a3b02",
+  "run_id": "2026-12-10T09-04-51Z__bcp__B10__pilot-v1",
+  "comparison_group_id": "bcp-pilot-v1::q00042::calls3",
+
+  "query": {
+    "query_id": "b821b2f9d7c1a0e4",
+    "benchmark": "browsecomp_plus",
+    "split": "pilot",
+    "query_text": "A paper published in a proceedings of a conference held in a country whose capital city lies on a river shared by four countries, reports a method that reduces inference latency of a model family released in the same year as the paper. Name the method.",
+    "hop_count": null,
+    "pilot_sample_id": "bcp-pilot-v1"
+  },
+
+  "condition": {
+    "baseline_id": "B10",
+    "variant_id": "full"
+  },
+
+  "provenance": {
+    "dataset_version": "Tevatron/browsecomp-plus@9a1f3e7",
+    "dataset_sha256": null,
+    "corpus_id": "browsecomp-plus-corpus@9a1f3e7",
+    "model_name": "claude-opus-5",
+    "model_version": "claude-opus-5-2026-08-14",
+    "prompt_version": "b9-agent-v1",
+    "retriever_id": "bm25+dense-hybrid",
+    "retriever_config_hash": "3c9f0a7e1b52d84c6f1130ab9d7e5f2048cc71b9e6a3d5081f2b4c7a9e0d3684",
+    "reranker_id": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+    "reranker_config_hash": "b47d2e918ca60f3d5e8b4107a2c96de7340f1b8c5a2e9607d35c4b817f0a2e69",
+    "eval_config_id": "eval-bcp-v1",
+    "config_path": "configs/baselines/b10_dedup_agent.yaml",
+    "config_hash": "9c3f5b2e7a14d0698f2c4e1b7a5d39026e8c1f4a7b0d5e92c3618af4d70b2e81",
+    "seed": 13
+  },
+
+  "budget": {
+    "retrieval_calls_used": 3,
+    "retrieval_calls_cap": 3,
+    "input_tokens": 17422,
+    "output_tokens": 634,
+    "token_cap": 24000,
+    "budget_exceeded": false
+  },
+
+  "retrieval": {
+    "docid_namespace": "browsecomp-plus-corpus",
+    "events": [
+      {
+        "step": 0,
+        "action_type": "single_round",
+        "query_issued": "C conference proceedings country capital on river shared by four countries inference latency reduction method",
+        "returned_docids": ["doc-0018473", "doc-0009214", "doc-0044102", "doc-0000891", "doc-0033670"],
+        "top_k": 5
+      },
+      {
+        "step": 1,
+        "action_type": "rewrite_query",
+        "query_issued": "capital city four-country river Danube Vienna Bratislava conference proceedings proceedings paper latency inference optimization",
+        "returned_docids": ["doc-0018473", "doc-0021558", "doc-0051204", "doc-0000891", "doc-0044102"],
+        "top_k": 5
+      },
+      {
+        "step": 2,
+        "action_type": "rewrite_query",
+        "query_issued": "speculative decoding distilled drafter latency reduction 2023 conference",
+        "returned_docids": ["doc-0051204", "doc-0021558", "doc-0000891", "doc-0018473", "doc-0060331"],
+        "top_k": 5
+      }
+    ],
+    "final_docids": [
+      "doc-0018473",
+      "doc-0009214",
+      "doc-0044102",
+      "doc-0000891",
+      "doc-0033670",
+      "doc-0021558",
+      "doc-0051204",
+      "doc-0060331"
+    ],
+    "evidence_text_used": true
+  },
+
+  "evidence": {
+    "gold_available": true,
+    "gold_docids": ["doc-0018473", "doc-0009214", "doc-0044102"],
+    "evidence_docids": [
+      "doc-0018473",
+      "doc-0009214",
+      "doc-0044102",
+      "doc-0000891",
+      "doc-0033670",
+      "doc-0021558"
+    ],
+    "gold_annotation_source": "benchmark_original"
+  },
+
+  "answer": {
+    "text": "The method is speculative decoding.",
+    "extracted_answer": "speculative decoding",
+    "citations": ["doc-0018473", "doc-0021558"]
+  },
+
+  "judgement": {
+    "correct": true,
+    "judge_type": "llm",
+    "judge_id": "gpt-4.1-2025-04-14",
+    "judge_confidence": 0.95,
+    "judge_rationale": "Extracted answer matches the reference answer."
+  },
+
+  "stop": {
+    "reason": "budget_exhausted",
+    "step": 2,
+    "detail": "All three calls used; the agent would have continued."
+  },
+
+  "runtime": {
+    "started_at": "2026-12-10T09:04:51.107Z",
+    "latency_ms": 27110,
+    "cost_usd": 0.1186
+  },
+
+  "extensions": {
+    "seen_docid_count": 15,
+    "dedup_blocked_retrievals": 4
+  },
+
+  "notes": "Illustrative record. The dedup blacklist blocked four candidate docids across steps 1-2; combined with the multi-round agent loop this is what makes B10 a real control rather than a straw man."
+}

@@ -57,9 +57,15 @@ docs/
 └── reviews/
     ├── review-of-v1.0.md                # review of the v1.0 design
     └── revision-proposal-v1.0-to-v1.1.md # edit list applied in v1.1
+
+schemas/
+├── per_query_result.json                # the record every evaluation produces
+├── examples/                            # two valid records, one invalid fixture
+├── validate.py                          # validates; also asserts the fixture is rejected
+└── README.md                            # why the schema is shaped this way
 ```
 
-The implementation tree specified in §13 of the handoff (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `schemas/`, `configs/`, `logs/`, `reports/`) is **not created yet**. It is created at the start of Phase 1, per §11 Week 1 and §15 Task 1. The reasoning is in `DECISIONS.md` D-002.
+`schemas/per_query_result.json` is the first Phase 1 artifact to land, ahead of the rest of the tree, because it is the one thing every later baseline depends on and the one thing that cannot be retrofitted cheaply. It is validated by `python schemas/validate.py`. The remaining implementation tree (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `configs/`, `logs/`, `reports/`) is still deferred to Week 1; the reasoning is in `DECISIONS.md` D-002.
 
 Two rules from §13 are worth knowing before the tree exists:
 

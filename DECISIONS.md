@@ -69,3 +69,23 @@ The two rules that constrain the tree's shape before it exists (§13: `methods/e
 **Decision.** `github.com/BerryUIKI/evidence-rag` is public and licensed under Apache-2.0. `LICENSE` is the unmodified canonical text; the copyright holder is declared in `NOTICE` rather than by editing the license body.
 
 **Consequence.** Datasets are **not** covered by this license and are not committed (`.gitignore`). BrowseComp-Plus, MuSiQue, HotpotQA and the other benchmarks carry their own terms — §5.8 of the specification requires that these be verified before use, and HotpotQA's CC BY-SA 4.0 obligations in particular apply to derived material. The license on this repository covers the specification, the review documents, and any code added later; it grants nothing with respect to third-party corpora.
+
+---
+
+## D-004 — The per-query result schema lands ahead of the rest of the Phase 1 tree
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `schemas/per_query_result.json`, §10.3, §13, §15 Task 4
+
+**Context.** D-002 deferred the Phase 1 implementation tree to Week 1, on the grounds that an empty six-level tree asserts a structure the specification permits engineering to revise. The per-query result schema is part of that tree (`schemas/`) and could have been deferred with it.
+
+It was not, because it is unlike the rest of the tree in one decisive respect: it is the only artifact whose late arrival cannot be repaired. A directory created in Week 4 costs nothing. A log format invented separately by five baselines in Week 4 means Week 5's paired comparisons require re-running every baseline, because §10's paired analyses and §9.6's 2×2 table need records that join across conditions on a shared shape.
+
+**Decision.** `schemas/per_query_result.json` is written now, validated by `schemas/validate.py`, and treated as frozen for Phase 1. Records are produced by every condition from B0 onward. Schema changes during Phase 1 require a version bump of `schema_version` and a `DECISIONS.md` entry stating which analyses the bump invalidates.
+
+**Consequence.** The repository now contains one directory from the deferred tree, which is a deliberate exception rather than the start of filling it in. The README states this so a reader does not infer that the tree has been created.
+
+The schema deliberately stores raw observations and derives every metric at analysis time — no `gold_recall`, no coverage field, no combined correctness-and-coverage. The reason is that the primary endpoint itself is not yet chosen (it is decided in Week 2 by the headroom calibration), so a derived field written today would encode an assumption that is scheduled to be tested. This is also why `extensions` exists as a free-form escape hatch: new evidence-state and gap metrics will be added during Phase 2, and they should not require a core-schema change.
+
+**Not covered by this decision.** `configs/schema.json` remains deferred with the rest of the tree. It is the other Week 1 artifact that §14.1 implies, and it is tracked in `schemas/README.md`.

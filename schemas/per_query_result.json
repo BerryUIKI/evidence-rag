@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BerryUIKI/evidence-rag/schemas/per_query_result.json",
+  "title": "Per-query experiment result",
+  "description": "One record per (query, condition) evaluation. This is the unit that all Phase 1 analysis reads from: paired bootstrap, the 2x2 retrieval/reasoning table, duplicate-retrieval rate, triple differences against B7/B9/B10. The record is deliberately RAW: it stores what was observed, and every derived quantity (gold recall, complete coverage, duplicate rate) is computed from it at analysis time rather than cached here, so that no second source of truth can drift.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "run_id",
+    "comparison_group_id",
+    "query",
+    "condition",
+    "provenance",
+    "budget",
+    "retrieval",
+    "evidence",
+    "answer",
+    "judgement",
+    "stop",
+    "runtime"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Version of this schema the record conforms to. Bump the schema and the const together; records are never silently reinterpreted."
+    },
+    "record_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for this record. Distinct from run_id: one run produces many records."
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifies the execution that produced this record: one run of one condition over one pilot sample. All records from the same invocation share it."
+    },
+    "comparison_group_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Shared across every condition evaluated on the same query with the same budget and sample. This is the join key for the paired analyses in spec section 10. A record whose comparison_group_id exists in only one condition cannot enter a paired comparison and must be reported as unpaired.",
+      "examples": ["bcp-pilot-v1::q00042::calls10"]
+    },
+
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_id", "benchmark", "split", "query_text"],
+      "properties": {
+        "query_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier within the benchmark's own namespace. Not globally unique; combine with benchmark."
+        },
+        "benchmark": {
+          "type": "string",
+          "enum": [
+            "browsecomp_plus",
+            "musique",
+            "hotpotqa",
+            "agenticragtracer",
+            "deepresearch_bench",
+            "longbench_v2"
+          ]
+        },
+        "split": {
+          "type": "string",
+          "enum": ["train", "dev", "test", "pilot"],
+          "description": "Pilot runs use 'pilot' and must also reference the frozen sample file."
+        },
+        "query_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hop_count": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "description": "Required for hop-stratified analysis (spec section 10). Null where the benchmark does not define hop structure. Do not infer it from the query text."
+        },
+        "pilot_sample_id": {
+          "type": ["string", "null"],
+          "description": "Identifier of the frozen pilot sample file this query was drawn from, which must match the SHA-256 recorded in the pilot report (spec section 11, Week 3)."
+        }
+      }
+    },
+
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline_id", "variant_id"],
+      "properties": {
+        "baseline_id": {
+          "type": "string",
+          "enum": ["B0", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B9", "B10", "B11"],
+          "description": "B8 is intentionally absent from this enum. It is unassigned in the specification so that material written against v1.0 numbering cannot bind to the wrong baseline. B11 is ESAR. Absence from the enum is the enforcement; an extra 'not' constraint would only duplicate the error."
+        },
+        "variant_id": {
+          "type": "string",
+          "minLength": 1,
+          "default": "full",
+          "description": "Ablation variant within a method. 'full' for an unablated condition; 'No-State', 'No-Gap', 'No-Plan', 'Fixed-Budget', 'No-Source', 'No-Stop' for the ablations in spec section 8. B10 is a baseline in its own right, not a variant of B9, because it is the comparison the contribution stands or falls on.",
+          "examples": ["full", "No-State", "No-Gap"]
+        }
+      }
+    },
+
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The eight categories required by spec section 14.1, plus the corpus identity needed to interpret docids. Denormalised into every record so that a record is self-describing and survives the config file being edited later.",
+      "required": [
+        "dataset_version",
+        "corpus_id",
+        "model_name",
+        "model_version",
+        "prompt_version",
+        "retriever_id",
+        "retriever_config_hash",
+        "reranker_id",
+        "reranker_config_hash",
+        "eval_config_id",
+        "config_path",
+        "seed"
+      ],
+      "properties": {
+        "dataset_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Benchmark release or commit, e.g. the Hugging Face revision hash. 'unknown' is not acceptable for a citable run."
+        },
+        "dataset_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Checksum of the evaluation split, where one exists. Null if the dataset was consumed through an API that does not expose bytes."
+        },
+        "corpus_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identity of the retrievable corpus. Distinct from dataset_version: the queries and the documents can be versioned separately."
+        },
+        "model_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete dated or revisioned identifier. A floating alias is not a version."
+        },
+        "prompt_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retriever_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retriever_config_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of the resolved retriever config. Required, not optional: two runs with different chunking are not the same baseline."
+        },
+        "reranker_id": {
+          "type": ["string", "null"],
+          "description": "Null when the condition does no reranking. Null is a fact; an empty string is not."
+        },
+        "reranker_config_hash": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "eval_config_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the evaluation configuration: metric definitions, k values, matching rules."
+        },
+        "config_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Repository-relative path to the config that produced this record, so the run can be re-executed."
+        },
+        "config_hash": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "seed": {
+          "type": ["integer", "null"],
+          "description": "Null only where the condition is fully deterministic."
+        }
+      }
+    },
+
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retrieval_calls_used",
+        "retrieval_calls_cap",
+        "input_tokens",
+        "output_tokens",
+        "token_cap"
+      ],
+      "description": "Reported in both used and cap form. The spec requires equivalent budgets (section 7.1); a used-count without the cap cannot demonstrate equivalence, and a cap without a used-count cannot show the condition stayed within it.",
+      "properties": {
+        "retrieval_calls_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retrieval_calls_cap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total across all model calls in the condition, not just the final synthesis."
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "token_cap": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "budget_exceeded": {
+          "type": "boolean",
+          "default": false,
+          "description": "True if the condition terminated having consumed more than its cap. Such records are retained but flagged, and are excluded from budget-equalized comparisons unless the analysis says otherwise."
+        }
+      }
+    },
+
+    "retrieval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["docid_namespace", "events", "final_docids"],
+      "properties": {
+        "docid_namespace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Namespace that gives the docids meaning, e.g. 'browsecomp-plus-corpus' or 'musique-paragraphs'. Docids from different corpora are not comparable and must never be joined without this field.",
+          "examples": ["browsecomp-plus-corpus", "musique-paragraphs"]
+        },
+        "events": {
+          "type": "array",
+          "description": "Every retrieval call made, in order. Multi-round conditions have several; single-round baselines have exactly one. This array is what makes duplicate-retrieval rate (spec section 9.2) computable, because it preserves repeated docids across rounds that final_docids has already deduplicated.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step", "action_type", "query_issued", "returned_docids"],
+            "properties": {
+              "step": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Zero-based order of the call within this record."
+              },
+              "action_type": {
+                "type": "string",
+                "enum": [
+                  "single_round",
+                  "fixed_round",
+                  "retrieve_subquestion",
+                  "rewrite_query",
+                  "broaden_scope",
+                  "independent_source",
+                  "investigate_contradiction"
+                ],
+                "description": "The action taxonomy of spec section 3.1.D. 'single_round' and 'fixed_round' are the non-selecting baselines. 'stop' is not an action here; termination is recorded in the stop object."
+              },
+              "query_issued": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The literal text sent to the retriever after any rewriting. Required even when identical to the original query."
+              },
+              "returned_docids": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "description": "Docids returned by this call in rank order, including any repeats of earlier rounds. Truncation at the call's k must have happened before this is recorded; do not record a longer list than the condition actually saw."
+              },
+              "top_k": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "final_docids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The distinct docids that entered the condition's evidence set or context, in the order the condition ranked them, with duplicates removed. This is the list gold recall is computed against. Where the condition never used a document despite retrieving it, that decision must be visible elsewhere; this array records what was in evidence."
+        },
+        "evidence_text_used": {
+          "type": "boolean",
+          "description": "True if the condition actually placed document text into the model context, rather than only retrieving and discarding. Distinguishes retrieval from reading, which the section 9.6 table depends on."
+        }
+      }
+    },
+
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gold_available", "gold_docids"],
+      "properties": {
+        "gold_available": {
+          "type": "boolean",
+          "description": "False where the benchmark provides no document-level gold annotation (e.g. some long-context or report-generation tasks). Retrieval metrics are undefined rather than zero for such records, and the analysis must drop them from retrieval comparisons instead of scoring them 0."
+        },
+        "gold_docids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The gold evidence set for this query, in the benchmark's own annotation. BrowseComp-Plus distinguishes gold_docs (about 2.9 per query) from evidence_docs (about 6.1); this field is the former. Empty only when gold_available is false."
+        },
+        "evidence_docids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The wider evidence set, where the benchmark annotates one separately from gold. BrowseComp-Plus's evidence_docs. Empty or absent where the distinction does not exist."
+        },
+        "gold_annotation_source": {
+          "type": ["string", "null"],
+          "description": "Where the annotation came from: 'benchmark_original', 'derived', 'manual_audit'. Derived or manually repaired gold sets are weaker and must be flagged so that a reviewer can weight them accordingly."
+        }
+      }
+    },
+
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The condition's full output, stored verbatim. Never truncated: a later audit cannot recover what was cut."
+        },
+        "extracted_answer": {
+          "type": ["string", "null"],
+          "description": "The short answer extracted for exact-match scoring, when the condition's output is longer than the expected format. Null if none was extracted."
+        },
+        "citations": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Docids the condition cited in its answer, for citation-accuracy metrics. A citation to a docid outside the record's docid_namespace is a defect worth detecting."
+        }
+      }
+    },
+
+    "judgement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["correct", "judge_type"],
+      "description": "Correctness is separate from retrieval completeness by construction. The 2x2 table in spec section 9.6 is built by crossing this record's 'correct' with coverage derived from evidence.gold_docids against retrieval.final_docids. Neither is stored derived on the other.",
+      "properties": {
+        "correct": {
+          "type": ["boolean", "null"],
+          "description": "Null only where correctness is genuinely undefined for the benchmark task; a null must be justified in notes."
+        },
+        "judge_type": {
+          "type": "string",
+          "enum": ["programmatic", "llm", "human"],
+          "description": "Spec section 9.6: primary endpoints must be programmatic where possible, because 2-5% judge disagreement is fatal against a 2-point effect. This field makes the judge's nature auditable rather than assumed."
+        },
+        "judge_id": {
+          "type": ["string", "null"],
+          "description": "Model name and version for an llm judge, annotator or rubric id for a human judge, script path or metric name for a programmatic one. Null is acceptable only for programmatic judges whose definition is fixed by eval_config_id."
+        },
+        "judge_confidence": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "judge_rationale": {
+          "type": ["string", "null"],
+          "description": "The judge's stated reason, where it gave one. Retained for the failure-case analysis in spec section 10."
+        }
+      }
+    },
+
+    "stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason"],
+      "description": "Why the condition stopped retrieving. This is the field that makes the Stopping Policy analysable: 'budget_exhausted' and 'evidence_sufficient' are opposite outcomes that a call count alone cannot distinguish.",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "evidence_sufficient",
+            "budget_exhausted",
+            "max_rounds_reached",
+            "no_new_documents",
+            "model_requested_stop",
+            "fixed_rounds_complete",
+            "error"
+          ],
+          "description": "'no_new_documents' is the signature of a deduplicating condition and will be common for B10; 'evidence_sufficient' is what an adaptive stopping policy claims."
+        },
+        "step": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Retrieval step at which termination occurred, for trajectory analysis."
+        },
+        "detail": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["started_at", "latency_ms"],
+      "properties": {
+        "started_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 with timezone. Required by spec section 14.1 as the execution timestamp."
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "End-to-end for this condition on this query, including all model and retrieval calls."
+        },
+        "cost_usd": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Computed from the token counts and the price in effect at run time. Null where the price is not recorded, rather than guessed."
+        }
+      }
+    },
+
+    "extensions": {
+      "type": "object",
+      "description": "Method-specific fields that this schema does not anticipate: evidence-state size, gap counts, contradiction counts, planner decisions. Free-form by design, so that adding a metric does not require a schema version bump. Nothing in the core schema may be moved here, and no analysis may depend on a field here without that analysis naming the schema version it was written against.",
+      "additionalProperties": true
+    },
+
+    "notes": {
+      "type": ["string", "null"],
+      "description": "Free text for anomalies: an extraction that failed, a gold annotation that looked wrong, a null correctness that needs justification."
+    }
+  },
+
+  "allOf": [
+    {
+      "$comment": "gold_available=false means the benchmark supplies no document-level gold annotation. In that case a non-empty gold_docids is a contradiction, and retrieval coverage is undefined for the record rather than zero. The converse is not enforced: gold_available=true with an empty gold_docids is unusual but occasionally legitimate (a contrast question whose answer is 'unanswerable').",
+      "if": {
+        "properties": { "evidence": { "properties": { "gold_available": { "const": false } } } },
+        "required": ["evidence"]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": { "gold_docids": { "maxItems": 0 } }
+          }
+        }
+      }
+    }
+  ]
+}
