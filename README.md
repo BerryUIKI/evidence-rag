@@ -63,9 +63,22 @@ schemas/
 ├── examples/                            # two valid records, one invalid fixture
 ├── validate.py                          # validates; also asserts the fixture is rejected
 └── README.md                            # why the schema is shaped this way
+
+configs/
+├── schema.json                          # the per-condition experiment config
+├── examples/                            # B3, B9, B10, B11, and one invalid fixture
+├── validate.py                          # validates configs and checks family fairness
+└── README.md                            # what "equivalent budget" means as a test
 ```
 
-`schemas/per_query_result.json` is the first Phase 1 artifact to land, ahead of the rest of the tree, because it is the one thing every later baseline depends on and the one thing that cannot be retrofitted cheaply. It is validated by `python schemas/validate.py`. The remaining implementation tree (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `configs/`, `logs/`, `reports/`) is still deferred to Week 1; the reasoning is in `DECISIONS.md` D-002.
+`schemas/per_query_result.json` and `configs/schema.json` are the two Week 1 artifacts that land early, because they are the ones every later baseline depends on and the ones that cannot be retrofitted cheaply. Together they cover the two directions of comparability: the schema fixes what a *result* looks like, the config schema fixes what an *experiment* looks like, and `configs/validate.py` turns §7.1's "equivalent budgets" from a promise into a check that fails the build.
+
+```bash
+python schemas/validate.py
+python configs/validate.py
+```
+
+The remaining implementation tree (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `logs/`, `reports/`) is still deferred to Week 1; the reasoning is in `DECISIONS.md` D-002.
 
 Two rules from §13 are worth knowing before the tree exists:
 

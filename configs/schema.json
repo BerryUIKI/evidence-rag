@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BerryUIKI/evidence-rag/configs/schema.json",
+  "title": "Experiment configuration",
+  "description": "One file per condition. Turns the eight reproducibility categories of spec section 14.1, and the six equivalence requirements of section 7.1, from a checklist someone is trusted to remember into required, checkable fields. A run must not start from a config that does not validate, and a set of conditions must not be compared until configs/check_equivalence.py reports them equivalent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "config_version",
+    "name",
+    "comparison_family",
+    "condition",
+    "dataset",
+    "corpus",
+    "model",
+    "prompt",
+    "retriever",
+    "reranker",
+    "budget",
+    "tools",
+    "evaluation",
+    "execution",
+    "output"
+  ],
+  "properties": {
+    "config_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "Stable slug. Recorded in every per-query result's provenance.config_path, so it must not change once a run has been reported.",
+      "examples": ["b3_hybrid_rerank"]
+    },
+    "comparison_family": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Conditions that are intended to be compared against each other share this value. It is the grouping key for the equivalence check, and it is deliberately separate from condition.baseline_id: the family asserts 'these were meant to be a controlled comparison', which the checker then tries to falsify.",
+      "examples": ["bcp-core"]
+    },
+
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline_id", "variant_id"],
+      "properties": {
+        "baseline_id": {
+          "type": "string",
+          "enum": ["B0", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B9", "B10", "B11"],
+          "description": "B8 is absent on purpose: the specification leaves it unassigned so that material written against v1.0 numbering cannot bind to the wrong baseline."
+        },
+        "variant_id": {
+          "type": "string",
+          "minLength": 1,
+          "default": "full",
+          "examples": ["full", "No-State", "No-Gap"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "split", "license_acknowledged"],
+      "description": "Spec section 14.1 requires the dataset version; section 5.8 requires that licence and permitted usage be verified before use. The second requirement is enforced here as a boolean that must be true, so that 'we checked the licence' is a recorded act rather than an assumption.",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "examples": ["Tevatron/browsecomp-plus"] },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Release tag, commit or the revision hash of the hosted dataset. A floating branch name is not a version.",
+          "examples": ["9a1f3e7"]
+        },
+        "split": { "type": "string", "enum": ["train", "dev", "test", "pilot"] },
+        "path": { "type": ["string", "null"] },
+        "sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "license_acknowledged": {
+          "const": true,
+          "description": "Must be true. Section 5.8: 'Public availability does not automatically imply unrestricted redistribution rights for original documents.' HotpotQA's CC BY-SA 4.0 obligations in particular attach to derived material. Setting this true asserts the licence was read, not that it is permissive."
+        },
+        "license_id": {
+          "type": ["string", "null"],
+          "examples": ["cc-by-sa-4.0", "mit", "research-only"]
+        }
+      }
+    },
+
+    "corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "document_count"],
+      "description": "Separate from dataset: the questions and the retrievable documents can be versioned independently, and the comparison is only fair if the corpus is the same (section 7.1).",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "examples": ["browsecomp-plus-corpus"] },
+        "version": { "type": "string", "minLength": 1 },
+        "path": { "type": ["string", "null"] },
+        "document_count": { "type": "integer", "minimum": 0 },
+        "docid_namespace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Must match retrieval.docid_namespace in the per-query results this config produces."
+        }
+      }
+    },
+
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "name", "version", "context_window"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Concrete dated or revisioned identifier. A floating alias ('latest') is not a version and makes the run unreproducible, which section 14.1 forbids."
+        },
+        "context_window": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Tokens. Section 7.1 requires the same context window across compared methods; this is the field the equivalence check reads."
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Free-form sampling parameters: temperature, top_p, max_output_tokens, reasoning effort. Checked for equality across a comparison family, because a temperature difference is a model difference.",
+          "examples": [{ "temperature": 0.0, "max_output_tokens": 1024 }]
+        }
+      }
+    },
+
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version"],
+      "description": "Deliberately NOT part of the equality check across a comparison family. B9 and ESAR differ in prompt by construction; that difference is the intervention, not a confound. It is still recorded per section 14.1.",
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "path": { "type": ["string", "null"] },
+        "sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+
+    "retriever": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "top_k"],
+      "properties": {
+        "type": { "type": "string", "enum": ["bm25", "dense", "hybrid", "none"] },
+        "id": { "type": "string", "minLength": 1 },
+        "index_path": { "type": ["string", "null"] },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Documents returned per call. Part of the budget surface."
+        },
+        "config_path": { "type": ["string", "null"] },
+        "config_hash": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of the resolved retriever settings (chunking, tokeniser, index build parameters). Two runs that chunk differently are not the same baseline even if they share an id."
+        }
+      }
+    },
+
+    "reranker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "id": { "type": ["string", "null"] },
+        "top_k": { "type": ["integer", "null"], "minimum": 1 },
+        "config_path": { "type": ["string", "null"] },
+        "config_hash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_retrieval_calls", "max_input_tokens"],
+      "description": "The caps. Section 7.1 requires budgets to be equivalent, and section 14.4 forbids attributing to the method any gain caused by a larger one. Equivalence is checked on this whole block, so raising a cap in one condition is reported as a deviation rather than passing unnoticed.",
+      "properties": {
+        "max_retrieval_calls": { "type": "integer", "minimum": 0 },
+        "max_input_tokens": { "type": "integer", "minimum": 0 },
+        "max_output_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "max_rounds": { "type": ["integer", "null"], "minimum": 0 },
+        "wall_clock_seconds": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["available"],
+      "description": "Section 7.1 requires equivalent access to tools and source metadata. B9 and B11 must therefore declare the same tool set; the structured Evidence State is the intervention and is recorded separately so that the difference is explicit rather than buried in code.",
+      "properties": {
+        "available": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "search",
+              "rewrite_query",
+              "broaden_scope",
+              "independent_source_search",
+              "contradiction_investigation",
+              "dedup_blacklist",
+              "scratchpad",
+              "structured_evidence_state",
+              "source_metadata"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "source_metadata_fields": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Which metadata the condition can see: url, title, date, venue. Section 7.1 requires this be equal across compared methods, because access to publication dates can decide date-constrained questions.",
+          "examples": [["url", "title"]]
+        }
+      }
+    },
+
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["config_id"],
+      "description": "Section 14.1 requires the evaluation configuration to be recorded. Metric definitions are part of the result: a changed k, or a loosened answer-matching rule, produces a different number from identical outputs.",
+      "properties": {
+        "config_id": { "type": "string", "minLength": 1 },
+        "path": { "type": ["string", "null"] },
+        "metrics": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "examples": [["recall@5", "recall@10", "ndcg@10", "accuracy"]]
+        },
+        "judge_type": { "type": "string", "enum": ["programmatic", "llm", "human"] },
+        "judge_id": { "type": ["string", "null"] }
+      }
+    },
+
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seed"],
+      "properties": {
+        "seed": {
+          "type": ["integer", "null"],
+          "description": "Null only where the condition is fully deterministic. Section 14.1 requires a seed 'where applicable'; this field makes the applicability a decision the author must state."
+        },
+        "deterministic": { "type": "boolean", "default": false },
+        "concurrency": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["per_query_result_path"],
+      "properties": {
+        "per_query_result_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where records conforming to schemas/per_query_result.json are written. A run whose output does not validate against that schema has not produced usable results."
+        },
+        "log_path": { "type": ["string", "null"] }
+      }
+    },
+
+    "equivalence_overrides": {
+      "type": "array",
+      "description": "Declared and justified deviations from the equality check across this config's comparison family. Each entry must name the field path and a reason; the check reports an override as a warning rather than a pass. This exists because some deviations are legitimate and must be documented rather than hidden: section 7 states that Self-RAG may require a specially trained model, and that its model differences must be explicitly documented rather than presented as a perfectly controlled comparison.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "reason"],
+        "properties": {
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Dotted path into this config, e.g. model.version.",
+            "examples": ["model.version", "budget.max_retrieval_calls"]
+          },
+          "reason": { "type": "string", "minLength": 20 },
+          "affects_conclusion": {
+            "type": "boolean",
+            "default": true,
+            "description": "True if the deviation could change the result. A true value requires the deviation to be named in the report's comparison table, not only in this config."
+          }
+        },
+        "uniqueItems": true
+      }
+    },
+
+    "extensions": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Method-specific configuration. Nothing in the core schema may be moved here, and the equivalence check does not read it, so a confound hidden here would not be caught."
+    },
+
+    "notes": { "type": ["string", "null"] }
+  },
+
+  "allOf": [
+    {
+      "$comment": "A reranker that is enabled must say which one. 'enabled: true' with no id is a configuration that cannot be reproduced.",
+      "if": {
+        "properties": { "reranker": { "properties": { "enabled": { "const": true } } } },
+        "required": ["reranker"]
+      },
+      "then": {
+        "properties": {
+          "reranker": { "required": ["id"] }
+        }
+      }
+    },
+    {
+      "$comment": "A retriever of type 'none' is the no-retrieval control B0. Any other type must point at a real index, because a retrieval baseline whose index is unspecified is not reproducible.",
+      "if": {
+        "properties": { "retriever": { "properties": { "type": { "not": { "const": "none" } } } } },
+        "required": ["retriever"]
+      },
+      "then": {
+        "properties": { "retriever": { "required": ["index_path"] } }
+      }
+    }
+  ]
+}

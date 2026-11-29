@@ -89,3 +89,29 @@ It was not, because it is unlike the rest of the tree in one decisive respect: i
 The schema deliberately stores raw observations and derives every metric at analysis time — no `gold_recall`, no coverage field, no combined correctness-and-coverage. The reason is that the primary endpoint itself is not yet chosen (it is decided in Week 2 by the headroom calibration), so a derived field written today would encode an assumption that is scheduled to be tested. This is also why `extensions` exists as a free-form escape hatch: new evidence-state and gap metrics will be added during Phase 2, and they should not require a core-schema change.
 
 **Not covered by this decision.** `configs/schema.json` remains deferred with the rest of the tree. It is the other Week 1 artifact that §14.1 implies, and it is tracked in `schemas/README.md`.
+
+---
+
+## D-005 — The experiment config schema lands with the per-query schema
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `configs/schema.json`, `configs/validate.py`, §7.1, §14.1
+
+**Context.** §14.1 lists eight categories of metadata every experiment must record. §7.1 lists six properties that must be *equivalent* across compared methods. Both were prose. Prose requirements of this kind fail in a predictable way: not by being ignored, but by being satisfied differently by five people, none of whom can tell afterwards which of them deviated.
+
+**Decision.** `configs/schema.json` makes the §14.1 categories required fields. `configs/validate.py` additionally checks §7.1 across each `comparison_family`, treating an undeclared difference in model, corpus, retriever, reranker, budget cap, source-metadata access or evaluation config as a failure rather than a warning.
+
+Two fields are deliberately excluded from the equality set, for opposite reasons:
+
+- `prompt.version` — B9 and ESAR differ in prompt by construction. That difference is the intervention.
+- `tools.available` — compared pairwise instead, because the tool set is where the intervention lives (B10 adds a blacklist, B11 adds a state) while §7.1 still requires that no *capability* be withheld. A difference outside the three declared interventions is reported as unfair.
+
+**Consequence.** Writing the configs surfaced two errors in the example set that no amount of re-reading the specification had surfaced:
+
+1. B9 had been given a smaller retrieval action space than ESAR (`search` and `rewrite_query` only, versus four more). §7.1.1 requires the same tools; with a narrower action space the comparison would have measured tool access as well as structure. B9 now holds the full action space and lacks only the structured state.
+2. B3 had been placed in the same family as the agents. It is single-round and they are multi-round, so `budget.max_rounds` flagged it. B3 now sits in `bcp-reference` and is reported as a reference point, not as a hypothesis test.
+
+Both were caught by the machine check and by nothing else. That is the argument for the check.
+
+**Known limitation, stated rather than hidden.** `extensions` is not read by the equivalence checker, so a confound placed there would not be caught. The rule that nothing in the core schema may move into `extensions` is therefore a convention backed by review, not by the validator.
