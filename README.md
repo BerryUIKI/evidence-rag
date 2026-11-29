@@ -59,7 +59,7 @@ docs/
     └── revision-proposal-v1.0-to-v1.1.md # edit list applied in v1.1
 ```
 
-The implementation tree specified in §13 of the handoff (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `schemas/`, `configs/`, `logs/`, `reports/`, plus `DECISIONS.md`) is **not created yet**. It is created at the start of Phase 1, per §11 Week 1 and §15 Task 1 of the specification.
+The implementation tree specified in §13 of the handoff (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `schemas/`, `configs/`, `logs/`, `reports/`) is **not created yet**. It is created at the start of Phase 1, per §11 Week 1 and §15 Task 1. The reasoning is in `DECISIONS.md` D-002.
 
 Two rules from §13 are worth knowing before the tree exists:
 
@@ -75,7 +75,15 @@ Two rules from §13 are worth knowing before the tree exists:
 | v1.0 | 2026-11-29 | Superseded. Original engineering handoff. |
 | v1.1 | 2026-11-30 | **Current.** Applies the full revision list: B9/B10 controls, falsifiable hypotheses, endpoint calibration gate, MDE analysis, tiered ablations, 2×2 outcome reporting, re-sequenced Phase 1. |
 
-Document changes are recorded in `DECISIONS.md` once Phase 1 begins. Until then, the Change Log at the head of each spec version is the record.
+Document changes are recorded in `DECISIONS.md`. That file also records the decisions that shape the project but are not part of the specification — the SC-RAG containment decision (D-001), the reasoning for deferring the implementation tree (D-002), and the licensing choice (D-003).
+
+---
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The research corpora this project evaluates against are **not** covered by that license and are not redistributed here. BrowseComp-Plus, MuSiQue, HotpotQA and the other benchmarks have their own terms; HotpotQA's CC BY-SA 4.0 obligations in particular attach to derived material.
 
 ---
 
