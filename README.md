@@ -2,7 +2,8 @@
 
 Research RAG system for evidence-driven adaptive retrieval.
 
-**Status:** Phase 0 — specification. No code yet.
+**Status:** Phase 0 — specification and research planning complete. No code.
+**Next gate:** architecture review (`docs/architecture/`), then Week 1 reading.
 
 ---
 
@@ -42,8 +43,10 @@ This is the single most important design decision in the project, and it is why 
 For anyone picking this up cold:
 
 1. **[docs/spec/v1.1-engineering-handoff.md](docs/spec/v1.1-engineering-handoff.md)** — the current specification. Read the Change Log at the top first; it states what changed from v1.0 and why, in five minutes.
-2. **[docs/reviews/review-of-v1.0.md](docs/reviews/review-of-v1.0.md)** — the review that produced v1.1. Useful for understanding which design choices are load-bearing and which are inherited habit.
-3. **[docs/reviews/revision-proposal-v1.0-to-v1.1.md](docs/reviews/revision-proposal-v1.0-to-v1.1.md)** — the applied edit list. Read item B2 if you want to know why SC-RAG is cited but not characterised.
+2. **[docs/research/README.md](docs/research/README.md)** — maps every deliverable the spec names to a file and its status, so you can see what is done and what is still a document with nothing behind it.
+3. **[docs/architecture/README.md](docs/architecture/README.md)** — the decisions still open, and why nothing has been built.
+4. **[docs/reviews/review-of-v1.0.md](docs/reviews/review-of-v1.0.md)** — the review that produced v1.1. Useful for understanding which design choices are load-bearing and which are inherited habit.
+5. **[docs/reviews/revision-proposal-v1.0-to-v1.1.md](docs/reviews/revision-proposal-v1.0-to-v1.1.md)** — the applied edit list. Read item B2 if you want to know why SC-RAG is cited but not characterised.
 
 ---
 
@@ -69,6 +72,21 @@ configs/
 ├── examples/                            # B3, B9, B10, B11, and one invalid fixture
 ├── validate.py                          # validates configs and checks family fairness
 └── README.md                            # what "equivalent budget" means as a test
+
+docs/research/                           # research planning (see its README for coverage)
+├── README.md                            # spec deliverable -> path, with status
+├── literature/                          # registry, notes, gap matrix, review
+├── problem_definition/                  # research questions, hypotheses, task spec
+├── specification/                       # terminology, evidence state v0, actions, evaluation, MDE
+├── datasets/                            # audit plan, licence matrix, checks, Gate 2 evidence
+└── publication/contribution_boundary.md # what the paper may and may not claim
+
+docs/architecture/                       # input to the architecture review (not the review)
+├── README.md                            # status, how to use, what is deliberately missing
+├── constraints.md                       # hard requirements: violation invalidates results
+├── decision_register.md                 # A-01..A-10: what must be decided, options, criteria
+├── open_questions.md                    # Q-01..Q-08: gaps in the spec that block design
+└── invariants.md                        # runtime properties, written to become tests
 ```
 
 `schemas/per_query_result.json` and `configs/schema.json` are the two Week 1 artifacts that land early, because they are the ones every later baseline depends on and the ones that cannot be retrofitted cheaply. Together they cover the two directions of comparability: the schema fixes what a *result* looks like, the config schema fixes what an *experiment* looks like, and `configs/validate.py` turns §7.1's "equivalent budgets" from a promise into a check that fails the build.
@@ -78,7 +96,9 @@ python schemas/validate.py
 python configs/validate.py
 ```
 
-The remaining implementation tree (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `logs/`, `reports/`) is still deferred to Week 1; the reasoning is in `DECISIONS.md` D-002.
+The implementation tree (`datasets/`, `baselines/`, `methods/`, `experiments/`, `evaluation/`, `logs/`, `reports/`) is still deferred; the reasoning is in `DECISIONS.md` D-002.
+
+**Architecture is not decided.** `docs/architecture/` lists the ten decisions the architecture review must make and the eight questions the specification leaves open. Nothing in this repository presumes an answer to any of them, and no code has been written.
 
 Two rules from §13 are worth knowing before the tree exists:
 

@@ -1,0 +1,88 @@
+{
+  "state_version": "0.1.0",
+  "query_id": "b821b2f9d7c1a0e4",
+
+  "subquestions": [
+    {
+      "id": "sq-1",
+      "text": "Which conference was held in a country whose capital lies on a river shared by four countries?",
+      "evidence_requirement": { "min_items": 1, "kind": "disambiguation", "description": "A document naming the capital and the river, or naming the conference venue." },
+      "status": "open",
+      "depends_on": []
+    },
+    {
+      "id": "sq-2",
+      "text": "What method in that proceedings reduces inference latency of a model family released the same year?",
+      "evidence_requirement": { "min_items": 1, "kind": "relation", "description": "A document that connects the proceedings to the latency-reduction method." },
+      "status": "open",
+      "depends_on": ["sq-1"]
+    }
+  ],
+
+  "evidence_items": [
+    {
+      "docid": "doc-0018473",
+      "step": 0,
+      "rank": 1,
+      "source_metadata": { "url": "https://example.org/a", "title": "Bratislava venue announcement" },
+      "supports": ["c-1"],
+      "used_in_context": true
+    },
+    {
+      "docid": "doc-0009214",
+      "step": 0,
+      "rank": 2,
+      "source_metadata": { "url": "https://example.org/b", "title": "Danube basin states" }
+    }
+  ],
+
+  "supported_claims": [
+    {
+      "id": "c-1",
+      "text": "The capital in question is Bratislava, on the Danube.",
+      "evidence_ids": ["doc-0018473"],
+      "confidence": 0.82,
+      "subquestion_id": "sq-1"
+    }
+  ],
+
+  "unresolved_gaps": [
+    {
+      "id": "g-1",
+      "type": "unsupported_subquestion",
+      "target": { "record": "subquestions", "id": "sq-2" },
+      "signal": "no evidence retrieved for the method yet",
+      "step": 0
+    },
+    {
+      "id": "g-2",
+      "type": "missing_relation",
+      "target": { "record": "subquestions", "id": "sq-2" },
+      "signal": "sq-1 evidence does not name the proceedings",
+      "step": 0
+    }
+  ],
+
+  "contradictions": [],
+
+  "source_coverage": {
+    "example.org": 2
+  },
+
+  "retrieval_history": [
+    {
+      "step": 0,
+      "action_type": "single_round",
+      "query": "capital city river shared by four countries conference proceedings latency",
+      "returned_docids": ["doc-0018473", "doc-0009214"],
+      "new_docids": ["doc-0018473", "doc-0009214"],
+      "addressed_gap_id": null
+    }
+  ],
+
+  "remaining_budget": {
+    "retrieval_calls": 2,
+    "input_tokens": 17816,
+    "output_tokens": 2136
+  }
+}

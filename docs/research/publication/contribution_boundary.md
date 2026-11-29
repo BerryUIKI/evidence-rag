@@ -1,0 +1,191 @@
+# Contribution boundary
+
+**This document decides what the paper will be allowed to claim.** It is written
+before the experiment for one reason: a contribution statement written afterwards
+is a description of what happened, not a claim that can be tested.
+
+**Gate 1 is evaluated against this document.**
+
+---
+
+## 1. The five candidate contributions, sorted by what kind of thing they are
+
+SPEC §6.1 lists five. They are not equivalent, and the difference matters:
+
+| # | Candidate | Kind | Can a reviewer grant it without evidence? |
+|---|---|---|---|
+| 1 | Explicit structured Evidence State | Design choice | **Yes** — it is visible in the schema |
+| 2 | Measurable Evidence Gap Detection | Design choice | **Yes** — it is visible in the enum |
+| 3 | Gap-driven retrieval action selection | Design choice | **Yes** — it is visible in the action list |
+| 4 | Budget-aware retrieval and stopping policy | Design choice | **Yes** |
+| 5 | **Experimentally demonstrated incremental value over strong agentic baselines** | **Finding** | **No — this is the contribution** |
+
+A reviewer will grant 1–4 and still reject the paper, because all four describe
+what ESAR *is*. Only 5 describes something the project will have *shown*.
+
+**Consequence for every document in this repository:** no phrasing may present
+items 1–4 as contributions. They are the method. The contribution is whether the
+method helps, measured against B9 and B10.
+
+---
+
+## 2. Where the boundary sits, against each neighbour
+
+### 2.1 TACER — timing and action space
+
+The only near-neighbour whose mechanism is documented in reachable material.
+
+**What is the same.** Both use an evidence-coverage signal to decide whether to
+expend more. TACER's decision input includes coverage; so does ESAR's. Any claim
+that ESAR is novel for *using coverage to decide whether to expand* is false and
+will be rejected on sight (SPEC §6.1).
+
+**What differs.** Five dimensions, and every one of them is timing or action
+space:
+
+| Dimension | TACER | ESAR |
+|---|---|---|
+| Timing | Post-retrieval | Pre-retrieval |
+| Decision points | One | Multiple rounds |
+| What is decided | How much enters the prompt | What to retrieve next |
+| Action space | Expand / contract | Rewrite, broaden, independent source, contradiction investigation |
+| Budgeted resource | Prompt tokens | Retrieval calls and tokens |
+
+**There is no dimension on which the two differ in what they measure.** That is
+the honest state of the boundary, and it is narrower than a first reading of
+SPEC §6.1 would suggest.
+
+**Not claimed here:** that the distinction produces a measurable difference. That
+is B9's job (SPEC §7.1.1). This document may state the boundary; it may not state
+that the boundary is worth anything.
+
+**Load-bearing unverified claim:** that TACER never issues a new retrieval query.
+`notes/tacer.md` §7 flags this as the most important unverified claim in the
+literature set. If it is false, the timing axis collapses and only the action
+space remains.
+
+### 2.2 SC-RAG — no claim at all
+
+**Status:** full text unobtainable. Closed access, no abstract in any index, no
+open copy. See `notes/sc_rag.md` and DECISIONS D-001.
+
+**What is permitted:**
+
+- Citing it by title, authors, venue and DOI.
+- Listing it in the comparison matrix with every cell marked `unknown`.
+- Noting that its named mechanism is self-corrective chain-of-thought, labelled
+  as inferred from the title.
+
+**What is prohibited**, and this list is the operative content of this section:
+
+| Prohibited phrasing | Why |
+|---|---|
+| "the first to…" | Asserts priority over an unread paper |
+| "novel relative to SC-RAG" | Same |
+| "unlike SC-RAG, ESAR…" | Requires knowing what SC-RAG does |
+| "SC-RAG addresses X but not Y" | Same |
+| Any summary of its mechanism beyond the title | Invention |
+
+**The residual risk, stated plainly:** if SC-RAG already implements a structured
+evidence state with gap-driven retrieval, the novelty framing must be rewritten
+after the fact. That cost is an edit to an introduction, not a redesign — which
+is why the project proceeds rather than blocking (D-001).
+
+### 2.3 IRCoT — the reasoning chain is not a state
+
+IRCoT's cross-round memory is a reasoning chain. That is a **text** construct,
+which is precisely what ESAR claims to replace with a queryable structure. The
+distinction is real, but it is exactly the distinction B9 tests, so it cannot be
+claimed as established by the boundary.
+
+**Consequence:** IRCoT (B5) is the baseline ESAR most plausibly beats, and beating
+it is the least informative result in the ladder. B5 establishes that the
+iterative floor is set high enough that beating B7 is uninteresting. It does not
+establish anything about structure.
+
+### 2.4 Self-RAG — a known non-equivalent comparison
+
+Self-RAG may require a specially trained model (SPEC §7). It is therefore not a
+controlled comparison against prompt-only methods, and any table including it
+must mark it as such.
+
+This runs in both directions. SPEC §14.4 forbids attributing a gain to ESAR that
+comes from a stronger model; the same discipline forbids presenting a weaker
+baseline as a fair one.
+
+### 2.5 GraphRAG — "structured representation" is not the contribution
+
+Graph-structured retrieval representation already exists. SPEC §6.1 permits
+structured Evidence State as a design choice for exactly this reason.
+
+The claim that remains available is not "we use a structure" but:
+
+> a structure over the **search** — what has been established and what has not —
+> rather than over the **corpus** — what the documents contain.
+
+That distinction is plausible and unverified. `notes/graphrag.md` records what
+would confirm or falsify it.
+
+---
+
+## 3. The contribution statement
+
+### The draft
+
+> ESAR maintains a structured, machine-readable representation of the evidence a
+> research task has acquired and the gaps it has left, and selects each retrieval
+> action from that representation rather than from an unstructured working
+> memory. In a controlled comparison against a strong LLM agent given the same
+> model, tools and retrieval budget, and against that agent augmented with a
+> trivial deduplication rule, [RESULT].
+
+### Why it is written this way
+
+- It names the **comparison**, not the method, as the claim. The method is
+  visible in the schema; the claim is that it helps.
+- It includes B10, not only B9. A statement naming only B9 would be technically
+  honest and strategically incomplete: if B10 captures the gain, the sentence is
+  false even though B9 was beaten.
+- `[RESULT]` is left unfilled. Writing the result first is how a contribution
+  statement becomes a hypothesis with the answer attached.
+
+### The sentences that would falsify it
+
+Recorded in advance so the rewrite is mechanical rather than negotiated:
+
+| Observation | What the statement must become |
+|---|---|
+| B11 ≈ B9, B11 > B10 | The contribution is not the structured state; it is the fact that deduplicating helps. The statement must drop "structured" and claim the dedup finding — which is a smaller contribution and must be presented as such |
+| B11 > B10 ≈ B9 | The gain is deduplication, which B10 already implements more cheaply. The statement cannot claim structure |
+| B11 > B9, B11 ≈ B10 | **The most damaging outcome and the most likely one.** Deduplication captures most of the gain; the state adds little. The honest statement is that gap-driven selection and deduplication are hard to separate, and the paper becomes a negative result about state complexity |
+| Coverage up, correctness flat (2×2 top-right unchanged) | A retrieval effect without a reasoning effect. The claim narrows to coverage; the "improves multi-document reasoning" clause must be removed |
+| Correctness up, coverage flat (2×2 bottom-left up) | The failure signature of SPEC §9.6: guessing, not retrieval. No contribution to claim |
+
+**The third row is why B10 exists.** Without it, the third row would be
+indistinguishable from the first, and the paper would claim a contribution it does
+not have.
+
+---
+
+## 4. What this document forbids in any future draft
+
+| Prohibited | Source |
+|---|---|
+| Claiming evidence tracking, adaptive retrieval, or iterative retrieval as novel | SPEC §6.1 |
+| Presenting items 1–4 of §6.1 as contributions | SPEC §6.1 |
+| Any priority claim over SC-RAG | DECISIONS D-001 |
+| Claiming structure as the mechanism without the B10 comparison | SPEC §7 |
+| Reporting cross-environment generalization | H4 is not tested in Phase 1 |
+| Describing a B7-only comparison as a result | SPEC §7.1.3 |
+| Presenting Self-RAG as a controlled comparison | SPEC §7 |
+
+## 5. Maintenance
+
+This file changes when:
+
+- A near-neighbour is read and its row in `research_gap_matrix.md` changes.
+- A hypothesis is falsified, per §3's table.
+- SC-RAG's full text becomes available (D-001's reversal condition).
+
+Every change is recorded in `DECISIONS.md`. A boundary that moves without a
+record is a boundary that was never a boundary.

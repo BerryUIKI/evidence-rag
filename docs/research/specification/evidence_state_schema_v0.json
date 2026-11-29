@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BerryUIKI/evidence-rag/docs/research/specification/evidence_state_schema_v0.json",
+  "title": "Evidence State (v0, provisional)",
+
+  "x-status": "provisional",
+  "x-revisable-after": "literature review and pilot experiments",
+  "x-authority": "SPEC §3.1.B defines the required contents; SPEC §3.2 gives a conceptual starting point and explicitly permits revision. This file is the executable form of §3.2 and nothing more.",
+  "x-not-a-result-of-validation": "No experiment has been run. The field set is a design hypothesis, not a finding. Gate 4 requires this definition be executable; it does not require it be correct.",
+  "x-revisit-triggers": [
+    "TACER review: whether self-assessed coverage should be a score or a per-subquestion boolean",
+    "IRCoT review: whether retrieval history needs the reasoning chain, not only the query",
+    "pilot experiments: whether any gap type is never emitted, which would mean it is not operational"
+  ],
+
+  "description": "The structured state a condition maintains across retrieval rounds. Machine-readable and operationally queryable, per SPEC §3.1.B: 'must not be implemented merely as an unstructured text summary'. Every field below exists because a decision rule must be able to read it. A field no rule reads is a field that should be removed, and v0 has several candidates (see evidence_state_semantics.md).",
+
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "state_version",
+    "query_id",
+    "subquestions",
+    "evidence_items",
+    "supported_claims",
+    "unresolved_gaps",
+    "contradictions",
+    "source_coverage",
+    "retrieval_history",
+    "remaining_budget"
+  ],
+
+  "properties": {
+    "state_version": {
+      "type": "string",
+      "const": "0.1.0",
+      "description": "Version of this state schema. Independent of schemas/per_query_result.json's schema_version: the state is internal to a condition, the result record is what gets reported, and they can evolve separately."
+    },
+
+    "query_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The query this state belongs to. Must match query.query_id in the corresponding per_query_result record."
+    },
+
+    "subquestions": {
+      "type": "array",
+      "description": "The decomposition of the research question, produced by the Query Planner (SPEC §3.1.A). Each carries an explicit evidence requirement, because a subquestion without one cannot generate the insufficient_evidence gap type.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "evidence_requirement", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "evidence_requirement": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["min_items", "kind"],
+            "description": "What would satisfy this subquestion. The planner states it before any retrieval; the gap detector compares against it afterwards. This two-part structure is what makes insufficiency measurable rather than judged.",
+            "properties": {
+              "min_items": { "type": "integer", "minimum": 1 },
+              "kind": {
+                "type": "string",
+                "enum": ["supporting_fact", "relation", "independent_corroboration", "disambiguation"],
+                "description": "What kind of evidence would count. Maps to the gap types: a missing relation requirement produces missing_relation; an unmet independent_corroboration requirement produces source_diversity."
+              },
+              "description": { "type": ["string", "null"] }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "covered"],
+            "description": "Covered means the requirement is met by evidence_items. Not 'we have some evidence' — the requirement is the threshold."
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Ids of subquestions whose evidence is needed before this one can be assessed. This is the field that lets the state represent hop structure (MuSiQue's 2-4 hops) rather than a flat list, and it is what makes missing_relation detectable rather than merely suspected.",
+            "default": []
+          }
+        }
+      }
+    },
+
+    "evidence_items": {
+      "type": "array",
+      "description": "Everything retrieved so far, in retrieval order. Distinct from retrieval_history: this is what was kept as evidence, that is what was asked for.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["docid", "step"],
+        "properties": {
+          "docid": { "type": "string", "minLength": 1 },
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The retrieval step that produced this item."
+          },
+          "rank": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "description": "Position in that call's ranked output."
+          },
+          "source_metadata": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Only fields the condition is permitted to see, per the config's tools.source_metadata_fields. Absent fields must be absent, not empty — a condition that cannot see a date must not record one it could not have seen.",
+            "properties": {
+              "url": { "type": ["string", "null"] },
+              "title": { "type": ["string", "null"] },
+              "date": { "type": ["string", "null"] },
+              "venue": { "type": ["string", "null"] }
+            }
+          },
+          "supports": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Ids of supported_claims this item backs. The link that makes citation possible and that distinguishes retrieved from used.",
+            "default": []
+          },
+          "used_in_context": {
+            "type": "boolean",
+            "description": "Whether this item's text was placed in the model context. False is meaningful: retrieving and discarding is a real behaviour whose frequency is a diagnostic, and record-level evidence_text_used cannot express it per item.",
+            "default": false
+          }
+        }
+      }
+    },
+
+    "supported_claims": {
+      "type": "array",
+      "description": "Assertions the state holds, each traceable to evidence. SPEC §3.1.F requires claims be traceable to sources; this is the structure that requirement needs.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "evidence_ids", "confidence"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "evidence_ids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Docids from evidence_items. Empty is not permitted for a supported claim — an unsupported assertion is a claim, not a supported claim, and the schema should not let the two look alike."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Below the configured threshold, the claim produces an unresolved_uncertainty gap. The threshold is a policy parameter, not part of the state."
+          },
+          "subquestion_id": {
+            "type": ["string", "null"],
+            "description": "Which subquestion this claim serves, where it serves one."
+          }
+        }
+      }
+    },
+
+    "unresolved_gaps": {
+      "type": "array",
+      "description": "The six gap types of SPEC §3.1.C. Each entry must name the structured record that produced it — that traceability is the difference between a state and a summary, and it is what makes Gap Resolution Rate computable.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "target", "step"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "type": {
+            "type": "string",
+            "enum": [
+              "unsupported_subquestion",
+              "missing_relation",
+              "insufficient_evidence",
+              "contradiction",
+              "source_diversity",
+              "unresolved_uncertainty"
+            ],
+            "description": "Fixed at six by SPEC §3.1.C. configs/examples/b11_esar.json lists the same six under extensions.gap_signals; if one changes, both change."
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What the gap is about, and where it came from. The 'source' field is the traceability requirement: a gap that cannot name the record that produced it is an opinion.",
+            "required": ["record", "id"],
+            "properties": {
+              "record": {
+                "type": "string",
+                "enum": ["subquestions", "supported_claims", "contradictions", "source_coverage"],
+                "description": "Which top-level collection holds the record this gap refers to."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Id within that collection. For source_coverage, the source key."
+              }
+            }
+          },
+          "signal": {
+            "type": ["string", "null"],
+            "description": "What triggered detection, in one phrase. Kept for failure analysis; no decision rule may read it, because a free-text signal is exactly the unstructured field this schema is meant to exclude."
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Retrieval step at which the gap was detected. Distinguishes gaps known from the start from gaps discovered by retrieval."
+          }
+        }
+      }
+    },
+
+    "contradictions": {
+      "type": "array",
+      "description": "Conflicting evidence. SPEC §3.1.F requires conflicts not be silently discarded; this records them whether or not they are resolved.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "claim_a", "claim_b", "evidence_ids", "status"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "claim_a": { "type": "string", "minLength": 1 },
+          "claim_b": { "type": "string", "minLength": 1 },
+          "evidence_ids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 2,
+            "description": "At least two, because a contradiction between one document and itself is not a contradiction."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "resolved"],
+            "description": "Resolved means the conflict was addressed — not necessarily eliminated. Reporting both sides is a resolution."
+          },
+          "resolution": { "type": ["string", "null"] }
+        }
+      }
+    },
+
+    "source_coverage": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 },
+      "description": "Evidence item count per source key. Used to detect source_diversity gaps. NOTE the naming hazard: this is a self-assessed measure over items retrieved, NOT gold-relative coverage, which is the evaluation endpoint. See terminology.md 'Coverage: two different quantities with one name'. A rename to self_assessed_coverage is queued for v1."
+    },
+
+    "retrieval_history": {
+      "type": "array",
+      "description": "Every retrieval action taken, in order. Carries both returned and new docids so that duplicate retrieval is computable from the state, not only from the report.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "action_type", "query", "returned_docids"],
+        "properties": {
+          "step": { "type": "integer", "minimum": 0 },
+          "action_type": {
+            "type": "string",
+            "enum": [
+              "single_round",
+              "fixed_round",
+              "retrieve_subquestion",
+              "rewrite_query",
+              "broaden_scope",
+              "independent_source",
+              "investigate_contradiction"
+            ],
+            "description": "Exactly the enum of schemas/per_query_result.json retrieval.events[].action_type, and exactly the list in retrieval_action_spec.md. Three places, one list."
+          },
+          "query": { "type": "string", "minLength": 1 },
+          "returned_docids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Including repeats of earlier steps. Do not deduplicate here."
+          },
+          "new_docids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "description": "The subset not previously seen. Derivable from returned_docids, stored because the marginal-value stopping rule reads it every round and recomputing it is the kind of derivation that drifts.",
+            "default": []
+          },
+          "addressed_gap_id": {
+            "type": ["string", "null"],
+            "description": "The unresolved_gaps entry this action was chosen to address. Null for the non-selecting actions. This is what makes the gap-driven claim auditable: a policy that says it selects from gaps must record which gap it selected from."
+          }
+        }
+      }
+    },
+
+    "remaining_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retrieval_calls", "input_tokens", "output_tokens"],
+      "description": "Budget remaining, not budget used. Used counts belong in the result record; the state holds what a stopping rule needs to read.",
+      "properties": {
+        "retrieval_calls": { "type": "integer", "minimum": 0 },
+        "input_tokens": { "type": "integer", "minimum": 0 },
+        "output_tokens": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+
+  "allOf": [
+    {
+      "$comment": "A claim cannot be supported by no evidence. This is the constraint that separates supported_claims from a list of assertions.",
+      "properties": {
+        "supported_claims": {
+          "items": {
+            "properties": { "evidence_ids": { "minItems": 1 } }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "A gap of type 'contradiction' is the detection; the contradiction itself is the record it names. Enforcing the pairing prevents a policy from reporting a contradiction it never recorded, which would make Contradiction Detection Rate uncomputable.",
+      "if": {
+        "properties": {
+          "unresolved_gaps": {
+            "contains": {
+              "properties": { "type": { "const": "contradiction" } },
+              "required": ["type"]
+            }
+          }
+        },
+        "required": ["unresolved_gaps"]
+      },
+      "then": {
+        "properties": {
+          "contradictions": { "minItems": 1 }
+        }
+      }
+    }
+  ]
+}

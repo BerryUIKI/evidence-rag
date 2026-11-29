@@ -211,15 +211,17 @@
             "type": "string",
             "enum": [
               "search",
+              "retrieve_subquestion",
               "rewrite_query",
               "broaden_scope",
-              "independent_source_search",
-              "contradiction_investigation",
+              "independent_source",
+              "investigate_contradiction",
               "dedup_blacklist",
               "scratchpad",
               "structured_evidence_state",
               "source_metadata"
-            ]
+            ],
+            "description": "The five retrieval actions use exactly the names of schemas/per_query_result.json retrieval.events[].action_type and of docs/research/specification/retrieval_action_spec.md. They are followed by capabilities that are not actions: search (the base capability), dedup_blacklist, scratchpad, structured_evidence_state, source_metadata. One concept, one name."
           },
           "uniqueItems": true
         },

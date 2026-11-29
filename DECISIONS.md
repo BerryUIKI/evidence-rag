@@ -115,3 +115,99 @@ Two fields are deliberately excluded from the equality set, for opposite reasons
 Both were caught by the machine check and by nothing else. That is the argument for the check.
 
 **Known limitation, stated rather than hidden.** `extensions` is not read by the equivalence checker, so a confound placed there would not be caught. The rule that nothing in the core schema may move into `extensions` is therefore a convention backed by review, not by the validator.
+
+---
+
+## D-006 — Research planning lives under `docs/research/`, not `research/`
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** SPEC §13 directory tree
+
+**Context.** SPEC §13 specifies a top-level `research/` tree with
+`literature/`, `problem_definition/` and `publication/` beneath it. The
+repository already carries `docs/spec/` and `docs/reviews/`, so following §13
+literally would produce two parallel document hierarchies at the top level.
+
+**Decision.** Research planning lives at `docs/research/`, with `literature/`,
+`problem_definition/`, `specification/`, `datasets/` and `publication/` beneath
+it. `docs/` is now the single place a reader looks for prose.
+
+**Consequence.** A deviation from §13, recorded here rather than silently
+applied. SPEC §13 permits engineering to "adjust the implementation structure
+when justified"; this is the justification, and the spec itself is not amended
+because it is a frozen handoff document.
+
+One new directory has no §13 counterpart: `docs/research/specification/`. §11
+Week 3 names four deliverables that belong together (`Research_Task_Spec`,
+`Evidence_State_Schema`, `Retrieval_Action_Spec`, `Evaluation_Protocol`) but
+§13 assigns them no home. `specification/` is that home.
+
+The code tree (`baselines/`, `methods/`, `experiments/`, `evaluation/`,
+`datasets/` as data directories) remains deferred per D-002.
+
+---
+
+## D-007 — The evidence state schema is v0 and provisional, not v1
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `docs/research/specification/evidence_state_schema_v0.json`, SPEC §11 Week 3
+
+**Context.** SPEC §11 Week 3 names the deliverable
+`Evidence_State_Schema_v1.json`, and SPEC §14.3 says not to optimise the data
+model around assumptions that have not been validated. Those two instructions
+conflict when the schema is written before any experiment.
+
+**Decision.** The schema ships as `evidence_state_schema_v0.json` with
+`x-status: provisional`, `x-revisable-after: literature review and pilot
+experiments`, and a list of named revisit triggers. It is executable and
+validated; it is not v1.
+
+**Consequence.** A file called v1 that has never been tested is a v1 in name
+only, and the name invites exactly the premature commitment §14.3 forbids. The
+file is `v0` until the literature review either confirms it or changes it.
+
+Two known defects are recorded in the file itself rather than fixed, because
+fixing them now would imply a confidence the project does not have:
+
+- `source_coverage` should be `self_assessed_coverage` (D-007's own naming
+  hazard, documented in `terminology.md`). The rename is queued for v1 and must
+  happen before any implementation reads the field.
+- `retrieval_history[].new_docids` is a stored derivation, which violates the
+  schema's own no-derived-values rule. It is kept for the marginal-value stopping
+  rule and must carry a runtime invariant (INV in `docs/architecture/invariants.md`).
+
+---
+
+## D-008 — Tool names in the config enum are the action names
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `configs/schema.json`, all `configs/examples/*.json`
+
+**Context.** While writing `docs/research/specification/retrieval_action_spec.md`,
+a mechanical cross-check found that `configs/schema.json` used
+`independent_source_search` and `contradiction_investigation` for what the action
+spec calls `independent_source` and `investigate_contradiction`. Two names for
+one concept, in a repository whose config validator compares tool sets for
+fairness.
+
+**Decision.** The five selecting actions use exactly the names of
+`per_query_result.json` `action_type`. `configs/schema.json` also holds five
+capabilities that are not actions (`search`, `scratchpad`,
+`structured_evidence_state`, `dedup_blacklist`, `source_metadata`), and
+deliberately does **not** hold the two non-selecting actions (`single_round`,
+`fixed_round`), which are baseline behaviours rather than selectable
+capabilities.
+
+**Consequence.** A second real error surfaced in the same pass: every agent
+config was missing `retrieve_subquestion`, the action that gap-driven selection
+most obviously requires. It was absent from B9, B10 and B11 alike — so the
+fairness check passed, because all three were wrong in the same way.
+
+That is worth recording on its own: **an equality check cannot detect an error
+present in every member of a family.** It caught B9's narrower tool set because
+that was asymmetric. It could not catch a missing action that all conditions
+lacked. Symmetry is not correctness, and the human review of the action list is
+what caught this one.

@@ -1,0 +1,168 @@
+# Paper registry
+
+Machine-readable index of the works Phase 1 must read. This is the Week 1
+deliverable named in SPEC §15 Task 3. It is authoritative for *what exists and
+how it can be reached*; it is not a summary of the papers.
+
+`access_status` values:
+
+- `open` — full text reachable without credentials
+- `open_abstract` — only the abstract is reachable
+- `closed` — neither full text nor abstract is reachable; see DECISIONS D-001
+
+`review_status` values:
+
+- `title_only` — bibliographic record known, mechanism not
+- `unread` — accessible, not yet read
+- `in_progress`
+- `reviewed` — notes complete per `paper_review_template.md`
+
+Nothing in this registry asserts what a paper says. Statements about mechanism
+belong in `notes/`, and every such statement there carries a source.
+
+```yaml
+registry_version: 1
+last_updated: 2026-11-30
+
+papers:
+  - id: raptor
+    title: "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval"
+    venue: ICLR 2024
+    year: 2024
+    url: https://proceedings.iclr.cc/paper_files/paper/2024/hash/8a2acd174940dbca361a6398a4f9df91-Abstract-Conference.html
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/raptor.md
+    relevance: "Hierarchical document retrieval; local long-document retrieval comparison."
+    cited_by_spec: "§6 table; §7 (RAPTOR as a local retrieval comparison)"
+
+  - id: self_rag
+    title: "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection"
+    venue: ICLR 2024
+    year: 2024
+    url: https://proceedings.iclr.cc/paper_files/paper/2024/hash/25f7be9694d7b32d5cc670927b8091e1-Abstract-Conference.html
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/self_rag.md
+    relevance: "Retrieval decisions and self-reflection; baseline B6."
+    cited_by_spec: "§6 table; §7 B6"
+    caveat: >
+      Requires a specially trained model. SPEC §7 requires its model
+      differences to be documented explicitly rather than presented as a
+      perfectly controlled comparison against prompt-only methods.
+
+  - id: graphrag
+    title: "From Local to Global: A Graph RAG Approach to Query-Focused Summarization"
+    venue: Microsoft Research (publication)
+    year: 2024
+    url: https://www.microsoft.com/en-us/research/publication/from-local-to-global-a-graph-rag-approach-to-query-focused-summarization/
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/graphrag.md
+    relevance: "Entity and relationship graph retrieval; structured evidence representation."
+    cited_by_spec: "§6 table"
+
+  - id: ircot
+    title: "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions"
+    venue: ACL 2023
+    year: 2023
+    url: https://aclanthology.org/2023.acl-long.557/
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/ircot.md
+    relevance: "Iterative retrieval interleaved with reasoning; baseline B5."
+    cited_by_spec: "§6 table; §7 B5"
+
+  - id: browsecomp_plus
+    title: "BrowseComp-Plus: A More Fair and Transparent Evaluation Benchmark of Deep-Research Agent"
+    venue: arXiv 2508.06600
+    year: 2025
+    url: https://arxiv.org/abs/2508.06600
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/browsecomp_plus.md
+    relevance: "Primary benchmark; fixed 100,195-document corpus, 830 queries."
+    cited_by_spec: "§5.1; §9.1 (metric vocabulary)"
+
+  - id: agenticragtracer
+    title: "AgenticRAGTracer: A Hop-Aware Benchmark for Diagnosing Multi-Step Retrieval Reasoning in Agentic RAG"
+    venue: Findings of ACL 2026
+    year: 2026
+    url: https://aclanthology.org/2026.findings-acl.66/
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/agenticragtracer.md
+    relevance: >
+      Process diagnostics. Its headline finding — 22.6% exact match for the
+      strongest model on the hardest subset, with failures concentrated in
+      chains that terminate too early or extend too far — is the empirical
+      motivation for the Gap Detector and Stopping Policy.
+    cited_by_spec: "§5.4; §6.1; §2.2"
+
+  - id: deepresearch_bench
+    title: "DeepResearch Bench"
+    venue: arXiv / project page
+    year: 2025
+    url: https://deepresearch-bench.github.io/
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/deepresearch_bench.md
+    relevance: "End-to-end research report evaluation; RACE and FACT."
+    cited_by_spec: "§5.5"
+
+  - id: tacer
+    title: "Safe Adaptive Context and TACER: Task-Aware Evidence Routing for Token-Efficient Retrieval-Augmented Generation"
+    venue: GroundLM 2026
+    year: 2026
+    url: https://aclanthology.org/2026.groundlm-1.33/
+    access_status: open
+    review_status: unread
+    notes_path: docs/research/literature/notes/tacer.md
+    relevance: >
+      Mandatory near-neighbour. Post-retrieval context control using an
+      evidence-coverage signal. Occupies the same functional position as
+      ESAR's gap detection followed by action selection, and the distinction
+      is timing and action space rather than signal. Read before writing any
+      contribution statement.
+    cited_by_spec: "§6.1"
+    priority: highest
+
+  - id: sc_rag
+    title: "Towards evidence-aware retrieval-augmented generation via self-corrective chain-of-thought"
+    authors: ["Youlan Li", "Wenjun Ke", "Jiajun Liu", "Peng Wang", "Jianghan Liu", "Yao He"]
+    venue: Information Processing & Management
+    year: 2025
+    doi: 10.1016/j.ipm.2025.104369
+    url: https://doi.org/10.1016/j.ipm.2025.104369
+    access_status: closed
+    review_status: title_only
+    notes_path: docs/research/literature/notes/sc_rag.md
+    relevance: >
+      Mandatory near-neighbour whose full text is unobtainable: publisher
+      returns HTTP 403, no abstract in OpenAlex or Semantic Scholar, and
+      Semantic Scholar marks the record CLOSED with no open-access PDF.
+    handling: >
+      Containment, per SPEC §6.1 and DECISIONS D-001. No priority claim is
+      made over it. Its unknown cells in research_gap_matrix.md stay unknown.
+      It is not characterised or contrasted mechanism-by-mechanism.
+    cited_by_spec: "§6.1; Gate 1"
+```
+
+## Verification routes retried
+
+Recorded so that nobody repeats them without knowing they were tried. Date: 2026-11-30.
+
+| Source | Result |
+|---|---|
+| `sciencedirect.com/science/article/pii/S0306457325003103` | HTTP 403 |
+| `sciencedirect.com/science/article/abs/pii/S0306457325003103` | HTTP 403 |
+| DOI `10.1016/j.ipm.2025.104369` record | Resolves; abstract not exposed |
+| OpenAlex works API, DOI lookup | Metadata only; no abstract |
+| OpenAlex works API, keyword search | Returned the record with no abstract field |
+| Semantic Scholar graph API | `abstract: null`; `openAccessPdf` present but empty; status `CLOSED` |
+
+If any of these succeeds later, D-001's reversal condition applies: §6.1 and the contribution boundary are revised, and the revision is recorded in `DECISIONS.md`.
+
+## Papers deliberately absent
+
+- **CMASS / ClimbMix projection** (arXiv 2608.20317) — cited in SPEC §5.9 as a benchmark-construction reference, not as a method to compare against. Add it to this registry only if the project adopts the ClimbMix projection as a generalization stress test, which SPEC §5.9 permits but does not schedule.
