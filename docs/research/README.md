@@ -16,22 +16,24 @@ paths used here. Without an index, "is Week 1 done?" is answered by memory.
 | SPEC name | Path | Status |
 |---|---|---|
 | `Literature_Review_v1.md` | [literature/literature_review.md](literature/literature_review.md) | `partial` — structure and argument complete, but nearly every paper is unread |
-| `Research_Gap_Matrix.md` | [literature/research_gap_matrix.md](literature/research_gap_matrix.md) | `partial` — **2 of 8 rows filled in full** (TACER, IRCoT), 5 `unread`, 1 `unknown` by decision |
-| `Paper_Reading_Notes/` | [literature/notes/](literature/notes/) | `partial` — 8 notes; **TACER and IRCoT read in full** (2026-11-30), AgenticRAGTracer and BrowseComp-Plus from abstract; 1 closed-access (SC-RAG); 3 skeletons |
+| `Research_Gap_Matrix.md` | [literature/research_gap_matrix.md](literature/research_gap_matrix.md) | `partial` — **3 of 8 rows filled in full** (TACER, IRCoT, Self-RAG), 4 `unread`, 1 `unknown` by decision |
+| `Paper_Reading_Notes/` | [literature/notes/](literature/notes/) | `partial` — 8 notes; **TACER, IRCoT and Self-RAG read in full** (2026-11-30), AgenticRAGTracer and BrowseComp-Plus from abstract; 1 closed-access (SC-RAG); 2 skeletons |
 | — | [literature/paper_registry.yaml](literature/paper_registry.yaml) | `done` — 9 entries with access and review status |
 | — | [literature/paper_review_template.md](literature/paper_review_template.md) | `done` |
 
-**TACER and IRCoT are done** (2026-11-30): full texts read, the boundary
-questions answered, the contribution statement rewritten. The two completed rows
-already separate the boundary's two halves — TACER is post-retrieval and cannot
-introduce evidence, IRCoT is pre-retrieval with a fixed action rule and a
-fluency-based stop. See `DECISIONS.md` D-012 and D-013.
+**TACER, IRCoT and Self-RAG are done** (2026-11-30). Three boundary questions
+answered; the contribution boundary rewritten twice. Together the three rows show
+the contribution's shape: no neighbour both accumulates state across rounds and
+stops on an evidence signal. See `DECISIONS.md` D-012, D-013, D-014.
 
-**What is left in Week 1:** Self-RAG (the remaining closest baseline, and the one
-whose model requirements make it a non-equivalent comparison), GraphRAG (settles
-the "structured representation" ambiguity), RAPTOR (lowest priority — no Phase 1
-consumer). The scaffolding is finished; the reading is not, and cannot be done
-from secondary sources.
+Reading Self-RAG also settled a baseline question the spec had only flagged:
+**B6 cannot be run fairly here** (needs 4×A100 fine-tuning and reflection-token
+probabilities a black-box API does not expose), and is dropped rather than
+approximated under its ID. See D-014.
+
+**What is left in Week 1:** GraphRAG (settles the "structured representation"
+ambiguity — the last row bearing on the contribution boundary), RAPTOR (lowest
+priority, no Phase 1 consumer). The scaffolding is finished; the reading is not.
 
 ## Week 2 — Dataset audit
 

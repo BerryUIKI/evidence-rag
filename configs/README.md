@@ -51,6 +51,13 @@ bcp-core       B9  strong agent            (full action space, scratchpad, no st
 bcp-reference  B3  hybrid + reranker, single round
 ```
 
+**B6 (Self-RAG) has no config and will not get one in Phase 1.** It requires
+fine-tuning a 7B model on 4×A100 and access to reflection-token probabilities,
+which its own paper states are unavailable from black-box APIs; this machine has
+neither. See `docs/research/literature/notes/self_rag.md` §5 and DECISIONS D-014.
+A prompted approximation would not be Self-RAG, and reporting it under that ID
+would be the attribution error SPEC §14.4 forbids.
+
 The declared differences inside `bcp-core` are exactly three, and each is one of the interventions:
 
 ```

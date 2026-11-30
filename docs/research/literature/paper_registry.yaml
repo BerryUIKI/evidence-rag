@@ -42,14 +42,16 @@ papers:
     year: 2024
     url: https://proceedings.iclr.cc/paper_files/paper/2024/hash/25f7be9694d7b32d5cc670927b8091e1-Abstract-Conference.html
     access_status: open
-    review_status: unread
+    review_status: reviewed
+    read: full text, 2026-11-30
     notes_path: docs/research/literature/notes/self_rag.md
     relevance: "Retrieval decisions and self-reflection; baseline B6."
     cited_by_spec: "§6 table; §7 B6"
     caveat: >
-      Requires a specially trained model. SPEC §7 requires its model
-      differences to be documented explicitly rather than presented as a
-      perfectly controlled comparison against prompt-only methods.
+      Read in full. Requires (a) fine-tuning a 7B model on 4xA100 and (b)
+      reflection-token probabilities, which its Appendix A.2 states are
+      unavailable from black-box APIs. B6 is therefore dropped from Phase 1
+      rather than approximated under the same ID. See DECISIONS D-014.
 
   - id: graphrag
     title: "From Local to Global: A Graph RAG Approach to Query-Focused Summarization"

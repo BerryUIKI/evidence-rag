@@ -15,11 +15,14 @@ a second-hand description, or plausibility.**
 | `yes(§)` | The paper implements this capability; the section is cited |
 | `partial` | Implemented in a limited form, or in a form that differs materially — the difference is described in the notes column |
 | `no` | The paper addresses the problem and does not implement this |
+| `n/a` | The method's architecture makes the question inapplicable, rather than answered negatively |
 | `unread` | Not established. Neither yes nor no |
 | `unknown` | Not establishable from available material |
 
 The distinction between `unread` and `unknown` matters: `unread` is a task,
-`unknown` is a closed door.
+`unknown` is a closed door. **`n/a` is different again** — it records that the
+column's question does not apply to that method, which is not the same as failing
+it. Self-RAG is the first row to need the value.
 
 ## Columns
 
@@ -37,7 +40,7 @@ The distinction between `unread` and `unknown` matters: `unread` is a task,
 | Method | Evidence tracking | Gap detection | Retrieval planning | Adaptive stopping | Decision timing | Budget awareness |
 |---|---|---|---|---|---|---|
 | **RAPTOR** | unread | unread | unread | unread | unread | unread |
-| **Self-RAG** | unread | unread | unread | unread | unread | unread |
+| **Self-RAG** | `no` — reflection tokens are per-segment, per-passage judgements; nothing accumulates across steps | `partial` — `IsSup` judges whether the current segment is supported by the current passage; **local, not task-global** | `no` — decides **whether** to retrieve, not **what** to retrieve | `n/a` — no multi-round retrieval, so there is no stopping question to answer | **post-retrieval** (inside generation) | `no` — a decoding threshold and critique weights, not a call or token cap |
 | **GraphRAG** | unread | unread | unread | unread | unread | unread |
 | **IRCoT** | `partial` — a CoT text chain plus an unordered bag of ≤15 paragraphs; nothing structured, nothing queryable | `no` — no notion of what is missing, only of what has been said | `partial` — the next query is **the last CoT sentence**, a fixed mapping from content to action with no selection among actions | `no` — stops on the string `"answer is"` or at 8 steps; neither signal concerns evidence | **pre-retrieval**, but content-driven rather than policy-driven | `partial` — fixed caps (K per step, 8 steps, 15 paragraphs) for every query; nothing adaptive |
 | **TACER** | `partial` — a lexical query-coverage signal over the retrieved candidates; nothing persists beyond the candidate list | `partial` — detects *insufficiency* of query coverage; **cannot detect evidence that retrieval never found** | `no` — one retrieval; all methods share the same top-10 candidate list (§3.1) | `partial` — one fallback on weak-answer signals, not retrieval termination | **post-retrieval** | `yes` — provider-reported tokens, both passes counted |
@@ -115,6 +118,43 @@ context* must be decided separately.
 Two independent acknowledgements strengthen §2.2's motivation. They do not
 strengthen any claim about ESAR, and the review must keep that distinction.
 
+### Self-RAG — read in full (2026-11-30)
+
+Details in `notes/self_rag.md`. Three entries need explanation.
+
+**Evidence tracking: `no`, and this is surprising.** Self-RAG generates reflection
+tokens per segment and per passage, but nothing accumulates across steps. At each
+retrieval trigger the generator processes K passages in parallel and a beam search
+picks the best continuation (§3.3). There is no record of what has been retrieved
+and no representation of what the task has established.
+
+**Retrieval planning: `no`, and precisely so.** Self-RAG answers **whether** to
+retrieve. It does not answer **what** to retrieve given what is already known —
+there is no multi-round retrieval at all.
+
+**Adaptive stopping: `n/a`, not `no`.** The column's question does not arise,
+because there are no retrieval rounds to terminate. Recording this as `no` would
+imply Self-RAG tried and failed at something it never attempted. This is the first
+row to need the `n/a` value, which is why the legend gained one.
+
+**Why the row still matters:** Self-RAG is the closest thing in the literature to
+"the retrieval decision lives inside generation rather than in a pipeline" — which
+is ESAR's premise too. It is a different answer to the same question, and the
+contrast is useful in related work even though the comparison as a baseline is not
+fair.
+
+### The one baseline that cannot be run
+
+Reading Self-RAG in full settles a question SPEC §7 had only flagged. B6 requires
+(a) fine-tuning a 7B model on 4×A100 and (b) access to reflection-token
+probabilities, which the paper states are unavailable from black-box APIs
+(Appendix A.2). Neither is available here.
+
+`notes/self_rag.md` §5 sets out the four options and recommends dropping B6 from
+Phase 1 with the reason recorded, rather than substituting a prompted approximation
+under the same ID. A mislabelled baseline invites exactly the attribution error
+SPEC §14.4 forbids.
+
 ### What the completed TACER row does to the boundary
 
 The previous framing — "the difference is timing and action space, not signal" —
@@ -146,17 +186,24 @@ can claim, and the claim is the thing that has to be written last.
 
 ## Matrix status
 
-**2 of 8 rows filled in full** — TACER and IRCoT, both read end to end on
-2026-11-30. 5 are `unread`; 1 (SC-RAG) is `unknown` by decision.
+**3 of 8 rows filled in full** — TACER, IRCoT, Self-RAG, all read end to end on
+2026-11-30. 4 are `unread`; 1 (SC-RAG) is `unknown` by decision.
 
-The two completed rows already do useful work: they show the two axes of the
-boundary separately. TACER is post-retrieval and cannot introduce evidence;
-IRCoT is pre-retrieval and can, but has a fixed action rule and a fluency-based
-stop. ESAR's claim needs both halves, and neither neighbour covers both.
+The three completed rows now cover the space well:
 
-Next: **Self-RAG** (the remaining closest baseline, and the one whose model
-requirements make it a non-equivalent comparison), then **GraphRAG** (settles the
-"structured representation" ambiguity). RAPTOR stays lowest — no Phase 1 consumer.
+| Neighbour | Retrieval rounds | Introduces evidence | Accumulates state | Stops on a signal |
+|---|---|---|---|---|
+| TACER | 0 (post-retrieval) | no | no | n/a |
+| IRCoT | up to 8 | yes | text chain only | no (fluency) |
+| Self-RAG | n/a (conditional, single-pass) | yes, once | no | n/a |
+| **ESAR** | multi | yes | **yes** | **yes** |
+
+No neighbour has all four. That is the shape of the contribution, stated in the
+terms the matrix columns already use.
+
+Next: **GraphRAG** (settles the "structured representation" ambiguity — the last
+row that bears on the contribution boundary). RAPTOR stays lowest: it is a local
+retrieval comparison with no Phase 1 consumer.
 
 ## Reading order
 

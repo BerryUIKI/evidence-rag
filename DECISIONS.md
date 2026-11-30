@@ -480,3 +480,62 @@ distinction must survive into any draft.
 `contribution_boundary.md` §2.3 expanded from a paragraph to a section covering
 all three differing axes. `evaluation_protocol.md` §2.1 gained the IRCoT citation
 and the corrected argument ordering.
+
+---
+
+## D-014 — B6 (Self-RAG) is dropped from Phase 1 because it cannot be run fairly
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** SPEC §7 baseline table, `configs/README.md`, the pilot comparison set
+
+**Context.** Self-RAG was read in full. SPEC §7 had flagged that it "may require a
+specially trained model" and required its differences to be documented. The text
+makes the problem concrete:
+
+| Requirement | Status here |
+|---|---|
+| Fine-tune a 7B model, 3 epochs, batch 128, on 4×A100 80GB (Appendix B.1) | Not available |
+| Reflection-token probabilities at inference | Not exposed by the Claude API; the paper states ChatGPT and GPT-4 could not support it either (Appendix A.2) |
+| A matched base model for a controlled comparison (SPEC §7.1) | The released checkpoints are Llama2-7B/13B — a different model from every other condition |
+
+**Decision. B6 is dropped from Phase 1.** No config, no run, no entry in the
+comparison tables.
+
+**Why dropping is better than the alternatives:**
+
+- **Using the released checkpoint** would compare ESAR-on-Claude against
+  Self-RAG-on-Llama2. That is a comparison of models, and SPEC §7.1 exists
+  precisely to forbid it. It would also require local 7B inference on a machine
+  whose only accelerator is an unusable-for-torch CPU build (D-011).
+- **Reimplementing the reflection tokens as prompted judgements over Claude**
+  would not be Self-RAG. It would be a prompt-engineered approximation with a
+  different mechanism and no training. Reporting it under B6 is exactly the
+  attribution error SPEC §14.4 forbids, in the opposite direction: presenting a
+  weaker method as a fair baseline.
+- **Deferring to Phase 2** is honest but changes nothing about Phase 1.
+
+**What dropping costs.** A reference point, and nothing else. No hypothesis
+depends on B6. The decisive comparison is B9/B10, and B5 already covers iterative
+retrieval with a published baseline that runs on the same model as everything else.
+
+**What the reading contributed even though B6 is dropped.**
+
+Self-RAG turned out to answer a different question from ESAR, and the gap matrix
+gained its first `n/a` because of it: Self-RAG decides *whether* to retrieve, not
+*what* to retrieve next, and has no multi-round retrieval for a stopping policy to
+terminate. Recording that as `no` would have implied it tried and failed at
+something it never attempted. That distinction is in the matrix legend now.
+
+The three completed rows together show the contribution's shape more clearly than
+any of them alone:
+
+| Neighbour | Rounds | Introduces evidence | Accumulates state | Stops on a signal |
+|---|---|---|---|---|
+| TACER | 0 | no | no | n/a |
+| IRCoT | up to 8 | yes | text chain only | no (fluency) |
+| Self-RAG | n/a | yes, once | no | n/a |
+| **ESAR** | multi | yes | **yes** | **yes** |
+
+No neighbour has all four. That statement needs no claim about novelty — it is a
+description of the matrix as it stands.

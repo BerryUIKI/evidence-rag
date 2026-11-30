@@ -175,15 +175,44 @@ plausibly beats, and beating it is the least informative result in the ladder. B
 establishes that the iterative floor is set high enough that beating B7 is
 uninteresting. It does not establish anything about structure.
 
-### 2.4 Self-RAG — a known non-equivalent comparison
+### 2.4 Self-RAG — a different question, not a weaker answer
 
-Self-RAG may require a specially trained model (SPEC §7). It is therefore not a
-controlled comparison against prompt-only methods, and any table including it
-must mark it as such.
+**Self-RAG has been read in full** (2026-11-30; `notes/self_rag.md`).
 
-This runs in both directions. SPEC §14.4 forbids attributing a gain to ESAR that
-comes from a stronger model; the same discipline forbids presenting a weaker
-baseline as a fair one.
+Self-RAG is the closest thing in the literature to the premise that the retrieval
+decision should live inside generation rather than in a fixed pipeline. It is a
+genuine relative, and the comparison must be precise about *why* it is not
+like-for-like.
+
+| | Self-RAG | ESAR |
+|---|---|---|
+| Decides **whether** to retrieve | **Yes** | Yes |
+| Decides **what** to retrieve next | No | **Yes** |
+| Accumulates state across steps | **No** | Yes |
+| Stops on an evidence signal | `n/a` — no retrieval rounds to terminate | Yes |
+
+**Self-RAG answers "whether"; ESAR answers "what".** Those are different
+questions, and a table that treats them as competing methods would be misleading.
+
+The overlap is real and worth stating: both move the retrieval decision inside the
+generation loop. Self-RAG does it by learning a reflection token whose probability
+triggers retrieval; ESAR by reading a structured state. Same question, different
+instrumentation, different granularity of answer.
+
+**B6 is dropped from Phase 1, and the reason is stronger than inconvenience.**
+Self-RAG requires (a) fine-tuning a 7B model on 4×A100 and (b) reflection-token
+probabilities, which its own Appendix A.2 states are unavailable from black-box
+APIs. Neither is available here. A prompted approximation would not be Self-RAG —
+it would be a different mechanism wearing the ID, which is exactly the attribution
+error SPEC §14.4 forbids.
+
+`notes/self_rag.md` §5 sets out all four options. Dropping B6 costs the ladder a
+reference point and nothing else: the decisive comparison is B9/B10, and B5
+already covers iterative retrieval.
+
+**One caveat carried forward:** the paper never ablates the fine-tuning against
+the reflection tokens, so it is unknown how much of Self-RAG's gain is the tokens.
+That is a reason to be careful citing its numbers, not a reason to run it.
 
 ### 2.5 GraphRAG — "structured representation" is not the contribution
 
