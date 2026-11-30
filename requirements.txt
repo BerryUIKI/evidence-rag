@@ -1,0 +1,39 @@
+# Dependency baseline, verified on this machine 2026-11-30.
+#
+# This file exists because of D-011: the architecture review's largest open risk
+# was whether the embedding stack could be installed at all on Python 3.14, and
+# the answer is a set of exact versions rather than an intention.
+#
+# Platform: Windows, CPython 3.14.8 (the only interpreter on this machine).
+# torch is the **CPU build** — torch.cuda.is_available() is False.
+#
+# Install:
+#   python -m venv .venv
+#   ./.venv/Scripts/python.exe -m pip install -r requirements.txt
+#
+# Verify:
+#   ./.venv/Scripts/python.exe -c "import torch; print(torch.__version__)"
+#   python schemas/validate.py && python configs/validate.py
+
+# --- retrieval stack (D-011) ---------------------------------------------
+# Measured: 40-43 docs/s on CPU, so a 100,195-document index builds in ~40 min.
+# CAVEAT: all-MiniLM-L6-v2 truncates at 256 tokens. A 300-word document is ~302
+# tokens, so the default model reads about a third of each document. Do not adopt
+# a dense index without deciding this explicitly — see DECISIONS.md D-011.
+torch==2.15.0
+sentence-transformers==6.3.0
+transformers==5.24.1
+
+# --- numeric ------------------------------------------------------------
+numpy==2.5.5
+scipy==1.18.1
+
+# --- the validators -----------------------------------------------------
+# Both schemas/validate.py and configs/validate.py depend on this and nothing else
+# beyond the standard library.
+jsonschema==4.26.0
+
+# pypdf is not a runtime dependency of the project. It is here because reading
+# the TACER paper (D-012) required extracting text from a PDF, and the next
+# literature task will need the same. Keep it; do not import it from project code.
+pypdf==7.2.0

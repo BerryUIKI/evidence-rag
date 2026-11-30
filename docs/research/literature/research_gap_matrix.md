@@ -40,30 +40,47 @@ The distinction between `unread` and `unknown` matters: `unread` is a task,
 | **Self-RAG** | unread | unread | unread | unread | unread | unread |
 | **GraphRAG** | unread | unread | unread | unread | unread | unread |
 | **IRCoT** | unread | unread | unread | unread | unread | unread |
-| **TACER** | `partial` (coverage signal over the retrieved set — abstract only) | `partial` (coverage signal; whether it detects *missing* evidence, or only *sufficient* evidence, is unverified) | `no` (context routing, not query issuance — unverified; see `notes/tacer.md` §7) | `partial` (bounds context expenditure, not retrieval termination) | **post-retrieval** | `yes` (prompt tokens are the objective) |
+| **TACER** | `partial` — a lexical query-coverage signal over the retrieved candidates; nothing persists beyond the candidate list | `partial` — detects *insufficiency* of query coverage; **cannot detect evidence that retrieval never found** | `no` — one retrieval; all methods share the same top-10 candidate list (§3.1) | `partial` — one fallback on weak-answer signals, not retrieval termination | **post-retrieval** | `yes` — provider-reported tokens, both passes counted |
 | **SC-RAG** | `unknown` | `unknown` | `unknown` | `unknown` | `unknown` | `unknown` |
 | **ESAR (target)** | `yes` (§3.1.B) | `yes` (§3.1.C) | `yes` (§3.1.D) | `yes` (§3.1.E) | **pre-retrieval** | `yes` |
 
 ## Notes on the filled cells
 
-**TACER** is the only row with content, because it is the only near-neighbour
-whose mechanism is documented in reachable material. Three observations:
+### TACER — now read in full (2026-11-30)
 
-1. Its evidence tracking is real but narrow — a coverage signal over an
-   already-retrieved set, not a persistent structure.
-2. Whether it detects *absence* or only *sufficiency* is the pivotal unverified
-   question. Gap detection in ESAR's sense is about what is not there; a
-   coverage threshold over what is there is a different operation that can look
-   the same from outside.
-3. `Retrieval planning = no` is the entry that carries the entire boundary. It
-   is also the entry with the weakest support — the abstract implies it, but a
-   two-stage design could still issue one re-retrieval. This is flagged in
-   `notes/tacer.md` §7 as the most load-bearing unverified claim in the
-   literature set.
+The row is filled from the paper's text, not its abstract. Details in
+`notes/tacer.md`.
 
-**SC-RAG** is `unknown` across the row by decision, not by omission. See
-DECISIONS D-001. Filling any cell would require inference from a title, which
-the project has ruled out.
+**Retrieval planning: `no`.** This is the entry that carries the boundary, and it
+is no longer an inference. §3.1: "All methods in a retrieval condition share the
+same candidate list; only the context policy changes." §7: TACER "cannot recover
+evidence that retrieval never found."
+
+**Gap detection: `partial`, in a way that matters.** TACER detects *insufficiency*
+— whether the retrieved candidates cover the query lexically. It does not and
+cannot detect *absence* — evidence the retriever never returned. ESAR's gap
+detection is aimed at the second, and the distinction is checkable against
+TACER's own limitations section rather than being a claim about internals.
+
+**A finding worth recording separately:** the paper's central negative result is
+that "retrieval-score concentration is not a reliable proxy for answer-level
+evidence sufficiency" and that adapting k alone under-selects evidence "especially
+for distributed and multi-hop tasks". That is independent evidence that the
+problem ESAR targets is real. It is not evidence that ESAR solves it.
+
+### SC-RAG
+
+`unknown` across the row by decision, not by omission. See DECISIONS D-001.
+Filling any cell would require inference from a title, which the project has
+ruled out.
+
+### What the completed TACER row does to the boundary
+
+The previous framing — "the difference is timing and action space, not signal" —
+survives, but it is no longer the *strongest* statement available. The strongest
+is: **TACER cannot introduce evidence that retrieval did not return; ESAR can.**
+That is a difference in what the system can do at all, and a reader can verify it
+against the paper's limitations section in one paragraph.
 
 ## What would make this matrix uncomfortable
 
@@ -76,12 +93,25 @@ Recorded in advance, so that the answer is not negotiated later:
 - **If any readable method has `yes` on adaptive stopping with a budget signal**,
   H3′ loses its distinctiveness and the budget-aware stopping policy becomes an
   engineering refinement rather than a contribution.
-- **If TACER turns out to issue new queries**, the timing axis in the boundary
-  collapses and the only remaining difference is the action space.
+- ~~**If TACER turns out to issue new queries**, the timing axis in the boundary
+  collapses and the only remaining difference is the action space.~~
+  **Resolved 2026-11-30:** TACER does not issue new queries. Read in full;
+  §3.1 and §7 state it explicitly. The timing/action-space axis holds, and the
+  boundary is now *stronger* than it was — see below.
 
 None of these outcomes invalidates the experiment — the experiment tests
 whether structure helps against B9 regardless — but each changes what the paper
 can claim, and the claim is the thing that has to be written last.
+
+## Matrix status
+
+**1 of 8 rows filled** (TACER, read in full). 6 are `unread` and 1 is `unknown`
+by decision. The matrix cannot support a Gate 1 argument in its current state:
+one row is not a comparison matrix.
+
+Next: IRCoT and Self-RAG are the two closest baselines; GraphRAG settles the
+"structured representation" ambiguity. RAPTOR is lowest priority — it is a local
+retrieval comparison with no Phase 1 consumer.
 
 ## Reading order
 

@@ -16,15 +16,19 @@ paths used here. Without an index, "is Week 1 done?" is answered by memory.
 | SPEC name | Path | Status |
 |---|---|---|
 | `Literature_Review_v1.md` | [literature/literature_review.md](literature/literature_review.md) | `partial` — structure and argument complete, but nearly every paper is unread |
-| `Research_Gap_Matrix.md` | [literature/research_gap_matrix.md](literature/research_gap_matrix.md) | `partial` — matrix complete, TACER row filled from abstract, all others `unread` |
-| `Paper_Reading_Notes/` | [literature/notes/](literature/notes/) | `partial` — 8 notes, 2 with content (TACER, AgenticRAGTracer), 1 closed-access (SC-RAG), 5 skeletons |
+| `Research_Gap_Matrix.md` | [literature/research_gap_matrix.md](literature/research_gap_matrix.md) | `partial` — **1 of 8 rows filled in full** (TACER), 6 `unread`, 1 `unknown` by decision |
+| `Paper_Reading_Notes/` | [literature/notes/](literature/notes/) | `partial` — 8 notes; **TACER read in full** (2026-11-30), AgenticRAGTracer and BrowseComp-Plus from abstract; 1 closed-access (SC-RAG); 4 skeletons |
 | — | [literature/paper_registry.yaml](literature/paper_registry.yaml) | `done` — 9 entries with access and review status |
 | — | [literature/paper_review_template.md](literature/paper_review_template.md) | `done` |
 
-**What is actually left in Week 1:** reading TACER's body (highest priority —
-`notes/tacer.md` §7 names the one question that decides the boundary), then
-IRCoT, Self-RAG, GraphRAG, RAPTOR. The scaffolding around them is finished;
-the reading is not, and cannot be done from secondary sources.
+**TACER is done** (2026-11-30): full text read, the boundary question answered,
+the contribution statement rewritten to lead with the checkable claim. See
+`DECISIONS.md` D-012.
+
+**What is left in Week 1:** IRCoT and Self-RAG (the two closest baselines),
+GraphRAG (settles the "structured representation" ambiguity), RAPTOR (lowest
+priority — no Phase 1 consumer). The scaffolding is finished; the reading is
+not, and cannot be done from secondary sources.
 
 ## Week 2 — Dataset audit
 

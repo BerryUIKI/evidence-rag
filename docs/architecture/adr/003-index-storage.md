@@ -23,7 +23,31 @@ environment:
 The retrieval unit is the document: `schemas/per_query_result.json` records
 `docid`, and `gold_relative_coverage` is a document-level intersection.
 
-## The blocking uncertainty
+## The blocking uncertainty — RESOLVED 2026-11-30
+
+> **Outcome: torch installs on Python 3.14 and the embedding stack works.**
+> `torch 2.15.0+cpu` has a `cp314-cp314-win_amd64` wheel; `sentence-transformers`
+> 6.3.0 and `transformers` 5.24.1 install on top of it with no compile step, and an
+> end-to-end encode runs. **Part 2's branch 1 succeeded**; branches 2 and 3 are not
+> needed and B2 exists.
+>
+> Two findings from the test change the detail below:
+>
+> **The wheel is CPU-only.** `torch.cuda.is_available()` is `False`. Measured
+> throughput is 40–43 docs/s, so a 100,195-document index builds in about
+> **40 minutes**. Fine for a one-off build; do not assume GPU for anything else.
+>
+> **`all-MiniLM-L6-v2` truncates at 256 tokens.** A 300-word document is ~302
+> tokens, so the default model discards most of each real document. That is a
+> deliberate choice to record, not a default to inherit — see `DECISIONS.md`
+> D-011 for the three options and which applies when.
+>
+> The reasoning below is preserved as written, because the review had to weigh it
+> without knowing the answer.
+
+---
+
+## The blocking uncertainty, as it stood at review time
 
 `sentence-transformers` needs `torch`. There is no second Python on this machine.
 **If torch cannot be installed, B2 — dense retrieval — cannot exist as

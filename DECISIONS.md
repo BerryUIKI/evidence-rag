@@ -294,3 +294,120 @@ check has been run; the evidence state schema is v0 and provisional.
 
 None of those can be produced by writing more documents. They require reading,
 installing, and measuring — which is what Phase 1 is.
+
+---
+
+## D-011 — `torch` installs on Python 3.14; dense retrieval is viable, with a caveat that changes ADR-003
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** ADR-003, Gate 3a, the Week 2 calibration
+
+**Context.** ADR-003 identified the largest risk in the architecture review:
+dense retrieval (B2) needs an embedding model, which needs `torch`, which was not
+installed on Python 3.14.8 — the only interpreter on this machine. B2 is a
+prerequisite for B3, B4, B5 and every agent condition.
+
+**Result: it installs.** `torch 2.15.0` has a `cp314-cp314-win_amd64` wheel
+(130 MB). The full stack went in without a compile step:
+
+```
+torch                2.15.0+cpu
+sentence-transformers 6.3.0
+transformers          5.24.1
+numpy                 2.5.5
+```
+
+An end-to-end test — load `all-MiniLM-L6-v2`, encode documents, check the output —
+runs: 384-dim embeddings, unit norm, no error.
+
+**ADR-003's branch 2 (install a second Python) and branch 3 (record B2 as a
+deviation) are not needed.** B2 exists.
+
+### What the test also found, which matters more than the install
+
+**The wheel is CPU-only.** `torch.version.cuda` is `None`; `torch.cuda.is_available()`
+is `False`. The RTX 4060 Ti is not used by this build. That is fine for the
+retrieval workload — see the throughput below — but it should not be assumed when
+planning the Week 2 calibration.
+
+**Embedding throughput, measured on this machine:**
+
+| Workload | Throughput | 100,195 docs |
+|---|---|---|
+| 300-word docs | 40.6 docs/s | **41 min** |
+| 800-word docs | 43.4 docs/s | **39 min** |
+
+One-off index build cost of about 40 minutes. Acceptable, and it does not need to
+be repeated unless the model or the preprocessing changes.
+
+**The caveat that changes the index design.** `all-MiniLM-L6-v2` has
+`max_seq_length = 256` **tokens**. A 300-word document is ~302 tokens before any
+truncation — so the default model silently discards most of every real document.
+The measured throughput is real, but it is throughput for encoding
+roughly one-third of each document.
+
+For dense retrieval this may be acceptable (the head is often the most topical
+part), but it must be a **deliberate choice recorded in the retriever config**, not
+a default that nobody noticed. Options, in order of preference:
+
+1. Use a longer-context embedding model (512 or 8192 tokens) — more expensive to
+   encode, correct coverage.
+2. Chunk documents to ≤256 tokens and store multiple vectors per docid, then
+   max-pool to document level for the coverage metric. This conflicts with
+   ADR-003's document-level decision and would need revisiting.
+3. Accept head-only truncation and record it in
+   `configs/schemas retriever.config_hash` provenance with a note.
+
+**Decision: option 3 for the Week 2 calibration, option 1 before any reported
+result.** The calibration only needs to know whether headroom exists; the
+reported numbers need an embedding that actually reads the document. This is
+recorded rather than left implicit because it is exactly the kind of default that
+produces a published claim about documents the model never read.
+
+---
+
+## D-012 — TACER read in full: the boundary is stronger than v1 stated
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `contribution_boundary.md` §2.1, `research_gap_matrix.md`, Gate 1
+
+**Context.** `notes/tacer.md` §7 flagged one question as the most load-bearing
+unverified claim in the literature set: does TACER issue a new retrieval query?
+If it did, the contribution boundary collapsed to the action space alone.
+
+The full text was obtained from the ACL Anthology PDF and read end to end,
+including the appendix rules and the limitations section.
+
+**Answer: TACER issues exactly one retrieval per query.** §3.1: "All methods in a
+retrieval condition share the same candidate list; only the context policy
+changes." §7: TACER "cannot recover evidence that retrieval never found."
+
+**Consequence — the boundary is rewritten, and it gets stronger, not weaker.**
+
+The previous draft led with "the difference is timing and action space, not
+signal" and treated evidence-introduction as implied. That buried the strongest
+claim under two weaker ones. The new lead is:
+
+> TACER cannot introduce evidence that retrieval did not return. ESAR can.
+
+That is checkable against the paper's own limitations section in one paragraph,
+whereas the timing claim needs §3.1. Leading with the verifiable statement is the
+right ordering and it was not available before the text was read.
+
+**A new gap in the baseline set, recorded.** TACER's answer to a retrieval miss is
+"use a stronger retriever, then apply us." ESAR's practical competitor is
+therefore *strong retriever + context controller*, and the baseline set controls
+for structure (B9 versus B11) but **not** for that. Phase 1 does not test ESAR
+against the composite strategy a practitioner would actually deploy.
+
+This is not a flaw that invalidates Phase 1 — the structure question is real and
+B9 answers it — but it is a limitation the gate report must state rather than
+leave for a reviewer to find. At Week 3, when the baseline set is finalised,
+either add a B3+TACER-style condition or record why not.
+
+**Also reusable from TACER, recorded because it is cheap:** the fallback-risk rule
+table (its Table 13) is a concrete published rule set for "the answer looks
+unsupported", and its token accounting includes the failed first pass. ESAR's
+`budget.input_tokens` should do the same, which ADR-006 already requires.

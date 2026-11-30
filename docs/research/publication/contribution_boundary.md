@@ -31,38 +31,69 @@ method helps, measured against B9 and B10.
 
 ## 2. Where the boundary sits, against each neighbour
 
-### 2.1 TACER — timing and action space
+### 2.1 TACER — the ability to introduce evidence
 
-The only near-neighbour whose mechanism is documented in reachable material.
+**TACER has been read in full** (2026-11-30; `notes/tacer.md`). The boundary
+below is stated from its text, not its abstract.
 
 **What is the same.** Both use an evidence-coverage signal to decide whether to
-expend more. TACER's decision input includes coverage; so does ESAR's. Any claim
-that ESAR is novel for *using coverage to decide whether to expand* is false and
-will be rejected on sight (SPEC §6.1).
+expend more. TACER's decision input includes lexical query coverage of the
+retrieved candidates; so does ESAR's. Any claim that ESAR is novel for *using
+coverage to decide whether to expand* is false and will be rejected on sight
+(SPEC §6.1).
 
-**What differs.** Five dimensions, and every one of them is timing or action
-space:
+**What differs — the load-bearing statement:**
+
+> **TACER cannot introduce evidence that retrieval did not return. ESAR can.**
+
+This is not an inference about internals. It is TACER's own scope statement:
+
+> "TACER … cannot recover evidence that retrieval never found. Its role is
+> therefore a context-allocation layer to combine with stronger retrieval."
+> — TACER §7 (Limitations)
+
+and its own problem setup:
+
+> "All methods in a retrieval condition share the same candidate list; only the
+> context policy changes." — TACER §3.1
+
+One retrieval per query; the controller re-slices what came back. A context
+controller bounded by the initial top-10 cannot fix a retrieval miss.
+
+**Everything else follows from that:**
 
 | Dimension | TACER | ESAR |
 |---|---|---|
 | Timing | Post-retrieval | Pre-retrieval |
-| Decision points | One | Multiple rounds |
-| What is decided | How much enters the prompt | What to retrieve next |
-| Action space | Expand / contract | Rewrite, broaden, independent source, contradiction investigation |
-| Budgeted resource | Prompt tokens | Retrieval calls and tokens |
+| Decision points | Two at most (first pass, one fallback) | Multiple rounds |
+| What is decided | How much of the same candidates enters the prompt, in what form | What to retrieve next |
+| **New evidence possible?** | **No** | **Yes** |
+| Action space | Re-slice and re-prompt | Rewrite, broaden, independent source, contradiction investigation |
+| Budgeted resource | Prompt tokens, both passes | Retrieval calls and tokens |
 
-**There is no dimension on which the two differ in what they measure.** That is
-the honest state of the boundary, and it is narrower than a first reading of
-SPEC §6.1 would suggest.
+**Why this ordering matters.** The earlier draft led with timing and action space
+and treated "cannot introduce evidence" as implied. That buried the strongest
+claim under two weaker ones. A reader can check the evidence-introduction
+statement against TACER's limitations section in one paragraph; the timing claim
+requires reading §3.1. Lead with the checkable one.
 
-**Not claimed here:** that the distinction produces a measurable difference. That
-is B9's job (SPEC §7.1.1). This document may state the boundary; it may not state
-that the boundary is worth anything.
+**Why it is also partly supported by TACER's own findings.** The paper's central
+negative result is that "retrieval-score concentration is not a reliable proxy for
+answer-level evidence sufficiency" and that adapting k alone under-selects
+evidence "especially for distributed and multi-hop tasks". That is independent
+evidence that the problem ESAR targets — evidence the retriever never surfaced —
+is real. It is not evidence that ESAR solves it.
 
-**Load-bearing unverified claim:** that TACER never issues a new retrieval query.
-`notes/tacer.md` §7 flags this as the most important unverified claim in the
-literature set. If it is false, the timing axis collapses and only the action
-space remains.
+**Still not claimed here:** that ESAR beats TACER. TACER's answer to a retrieval
+miss is "use a stronger retriever, then apply us." ESAR's is "retrieve more,
+selected by gaps." Which works better is untested and **not tested by Phase 1**,
+because TACER is not a baseline.
+
+**That gap is the most important limitation in this document.** ESAR's practical
+competitor is a strong retriever plus a good context controller, and the baseline
+set controls for structure (B9) but not for that. Recorded in `DECISIONS.md` at
+Week 3 when the baseline set is finalised: either add a B3+TACER-style condition
+or state why not.
 
 ### 2.2 SC-RAG — no claim at all
 

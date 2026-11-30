@@ -138,6 +138,20 @@ were closed have been reopened by evidence.
 
 ## The one thing to do before any other implementation work
 
+> **Done 2026-11-30. Result: it installs.** `torch 2.15.0+cpu` has a Python 3.14
+> Windows wheel; `sentence-transformers` and the full embedding stack work; an
+> end-to-end encode runs at 40–43 docs/s (a 100K index in ~40 minutes). B2 exists
+> and ADR-003's fallback branches are not needed.
+>
+> Two caveats recorded in D-011: the wheel is **CPU-only**, and
+> `all-MiniLM-L6-v2` **truncates at 256 tokens**, which is about one-third of a
+> 300-word document. The second is the one that matters — a dense index built on
+> truncated documents would silently mean something different from what the
+> experiment claims to measure.
+
+The original statement of the risk, kept because it explains why this was the
+first thing tried rather than the last:
+
 Attempt `pip install torch` on Python 3.14. It is a five-minute check that
 decides whether B2 exists. If it fails, the options are: install a second Python
 (3.12) via `py`, or accept B1/B3-without-dense as the retrieval floor and record
