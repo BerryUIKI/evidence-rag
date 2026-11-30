@@ -68,7 +68,8 @@ papers:
     year: 2023
     url: https://aclanthology.org/2023.acl-long.557/
     access_status: open
-    review_status: unread
+    review_status: reviewed
+    read: full text, 2026-11-30
     notes_path: docs/research/literature/notes/ircot.md
     relevance: "Iterative retrieval interleaved with reasoning; baseline B5."
     cited_by_spec: "§6 table; §7 B5"

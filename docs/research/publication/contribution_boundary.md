@@ -122,17 +122,58 @@ evidence state with gap-driven retrieval, the novelty framing must be rewritten
 after the fact. That cost is an edit to an introduction, not a redesign — which
 is why the project proceeds rather than blocking (D-001).
 
-### 2.3 IRCoT — the reasoning chain is not a state
+### 2.3 IRCoT — the reasoning chain is not a state, and the stop is not about evidence
 
-IRCoT's cross-round memory is a reasoning chain. That is a **text** construct,
-which is precisely what ESAR claims to replace with a queryable structure. The
-distinction is real, but it is exactly the distinction B9 tests, so it cannot be
-claimed as established by the boundary.
+**IRCoT has been read in full** (2026-11-30; `notes/ircot.md`).
 
-**Consequence:** IRCoT (B5) is the baseline ESAR most plausibly beats, and beating
-it is the least informative result in the ladder. B5 establishes that the
-iterative floor is set high enough that beating B7 is uninteresting. It does not
-establish anything about structure.
+Three axes are shared with ESAR: multi-round retrieval, a query derived from the
+current reasoning, and evidence accumulating across steps. IRCoT proved that
+pattern works — up to 21 retrieval points and 15 QA points over one-step retrieval
+on HotpotQA, 2WikiMultihopQA, MuSiQue and IIRC.
+
+**Three axes differ, and each is a place ESAR claims something:**
+
+| Axis | IRCoT | ESAR |
+|---|---|---|
+| State | CoT text chain + unordered bag of ≤15 paragraphs | Machine-readable structure |
+| Action selection | **Fixed rule**: the next query *is* the last CoT sentence | Policy over five actions |
+| Stopping | String match `"answer is"`, or 8 steps | Evidence sufficiency and budget |
+
+**Why B5 is not the decisive comparison.** IRCoT's adaptivity is *content-driven
+but rule-fixed*: what the model says varies, but the mapping from state to action
+never does, because there is only one action. ESAR's claim is about the mapping,
+and a baseline with no mapping cannot test it.
+
+That is not a weakness of IRCoT — it is a scope statement. IRCoT asked whether
+interleaving works; it did not ask whether the decision rule matters. Which is why
+their own limitations section says:
+
+> "Future work can focus on, for instance, **dynamically deciding when to retrieve
+> more information and when to perform additional reasoning with the current
+> information**."
+
+**This is the strongest available citation** that the problem is recognised as
+unsolved by the authors of the closest iterative baseline. It supports the
+problem, not the solution, and the distinction must survive into any draft.
+
+**The sharpest specific gap — stopping.** IRCoT terminates when the generated CoT
+contains `"answer is"`. That is a **fluency signal**: the model stops because it
+wrote the phrase, not because the evidence supports a conclusion. A model that
+hallucinates an early answer stops early; one that hedges runs to the 8-step cap.
+ESAR's Stopping Policy (§3.1.E) exists for exactly this, and this is a better
+statement of the motivation than the abstract's.
+
+**A methodological debt to IRCoT, not a difference.** IRCoT explicitly rejects
+Recall@k / Precision@k when the retrieved set size varies by condition, and
+instead caps every system at 15 paragraphs and measures gold recall within what
+was retrieved (§4, footnote 7). **That is the budget-normalized coverage endpoint
+this project proposes**, published in 2023 with the reasoning spelled out. It
+should be cited as a precedent, not presented as a design choice.
+
+**Consequence for the baseline ladder:** IRCoT (B5) is the baseline ESAR most
+plausibly beats, and beating it is the least informative result in the ladder. B5
+establishes that the iterative floor is set high enough that beating B7 is
+uninteresting. It does not establish anything about structure.
 
 ### 2.4 Self-RAG — a known non-equivalent comparison
 

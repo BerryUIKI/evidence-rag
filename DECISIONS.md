@@ -411,3 +411,72 @@ either add a B3+TACER-style condition or record why not.
 table (its Table 13) is a concrete published rule set for "the answer looks
 unsupported", and its token accounting includes the failed first pass. ESAR's
 `budget.input_tokens` should do the same, which ADR-006 already requires.
+
+---
+
+## D-013 — IRCoT read in full: the endpoint has a precedent, and the stop signal is the sharpest gap
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `evaluation_protocol.md` §2.1, `contribution_boundary.md` §2.3,
+`research_gap_matrix.md`
+
+**Context.** IRCoT (B5) is one of the two closest baselines. Its full text was
+read from the ACL PDF, including §3 (method), §4 (setup), the metric footnotes,
+and Limitations.
+
+### Finding 1 — the stop signal is worse than expected, and that helps the motivation
+
+IRCoT terminates when the generated CoT contains the string `"answer is"`, or at
+8 steps (§3.1). The first is a **fluency signal**, not an evidence signal: the
+model stops because it wrote the phrase, not because the evidence supports a
+conclusion.
+
+That is a sharper statement of why a Stopping Policy is needed than the abstract's
+version, and it should replace it in any motivation section. It is checkable from
+the baseline's own method description.
+
+### Finding 2 — the primary endpoint has a published precedent and should cite it
+
+IRCoT rejects Recall@k / Precision@k because "the total number of reasoning steps
+varies for questions … the total number of retrieved paragraphs also varies …
+This makes Recall@k, Precision@k, etc., also not applicable as metrics for any
+given k", and instead caps every system at 15 paragraphs and measures gold recall
+within what was retrieved (§4 footnote 7).
+
+**That is `gold_relative_coverage`, proposed in this repository as though it were
+a design choice.** It is not. `evaluation_protocol.md` §2.1 now cites it.
+
+The distinction matters for the quality of the argument: the existing rationale in
+`endpoint_decision_gate.md` is that a per-k metric has no *headroom* on a
+saturated baseline. The stronger and prior reason is that a per-k metric is
+**undefined** when conditions retrieve different amounts — and they do by
+construction, since that is the whole point of an adaptive policy.
+
+### Finding 3 — the fixed action rule is the reason B5 is not the decisive control
+
+IRCoT's next query *is* the last CoT sentence. The content varies with the
+reasoning, but the mapping from state to action never does, because there is one
+action and no selection. ESAR's claim is about the mapping, so a baseline with no
+mapping cannot test it.
+
+That is a scope statement about IRCoT, not a criticism: the paper asked whether
+interleaving works, and it does — up to 21 retrieval points and 15 QA points over
+one-step retrieval. It did not ask whether the decision rule matters.
+
+### Finding 4 — the authors name this project's problem as future work
+
+From IRCoT's Limitations: "Future work can focus on, for instance, dynamically
+deciding when to retrieve more information and when to perform additional
+reasoning with the current information."
+
+Combined with TACER's authors independently flagging the same gap from the context
+side, the problem has two acknowledgements from the two nearest neighbours. That
+strengthens §2.2's motivation and says nothing about whether ESAR solves it. The
+distinction must survive into any draft.
+
+### Consequence
+
+`contribution_boundary.md` §2.3 expanded from a paragraph to a section covering
+all three differing axes. `evaluation_protocol.md` §2.1 gained the IRCoT citation
+and the corrected argument ordering.

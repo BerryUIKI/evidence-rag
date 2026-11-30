@@ -42,6 +42,23 @@ coverage(q) = |gold_docids(q) ∩ final_docids(q)| / |gold_docids(q)|
 | Undefined when | `evidence.gold_available == false` — record excluded from coverage comparisons, **not scored 0** |
 | Per-query distribution | Reported alongside the mean, always |
 
+**This metric has a precedent, and it should be cited rather than presented as a
+design choice.** IRCoT (ACL 2023, §4 footnote 7) rejects Recall@k and Precision@k
+for the same situation this protocol faces, for the same reason:
+
+> "the total number of reasoning steps varies for questions … the total number of
+> retrieved paragraphs also varies (even though capped at 15). This makes
+> Recall@k, Precision@k, etc., also not applicable as metrics for any given k."
+
+Their substitute is exactly `gold_relative_coverage`: cap every system at a fixed
+pool and measure gold recall within what was actually retrieved. See
+`notes/ircot.md` §5.
+
+The argument in `endpoint_decision_gate.md` — that a per-k metric has no headroom
+on a saturated baseline — is a second, independent reason. The first is that a
+per-k metric is **undefined** when conditions retrieve different amounts, which
+they do by construction.
+
 **The distribution report is mandatory, not optional.** With about 2.9 gold
 documents per query, per-query coverage takes only a few discrete values. A mean
 alone conceals whether a condition improved a few queries substantially or many
