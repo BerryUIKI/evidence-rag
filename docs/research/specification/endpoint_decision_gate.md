@@ -108,3 +108,21 @@ recollection.
 - **The K to use at full budget.** The calibration sweeps K; the conditions run at
   whatever K their config declares. Those should agree, and the agreement is
   checked at config review rather than here.
+
+
+---
+
+## Status
+
+**Decided 2026-12-01 (D-023): `gold_relative_coverage`, low band, on all 830
+queries.** B3 recall at K=10 was 0.0703.
+
+**The MDE analysis (D-024) then found the design as specified has an MDE of 2.17
+coverage points against a 2.0 threshold — but measured on the wrong comparison.**
+B3 − B1 pairs two unrelated retrievers. The experiment pairs B11 against B9 and
+B10, which share retriever, reranker, corpus and model; their paired variance
+should be smaller by an unmeasured factor.
+
+The endpoint therefore stands pending measurement of the actual comparison's
+variance. See `MDE_Analysis.md` and D-024. This section exists so that the gate's
+status is not read from its opening paragraphs alone.

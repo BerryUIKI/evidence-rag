@@ -191,6 +191,14 @@ def main(argv: list[str]) -> int:
     if dense:
         results["B3"] = {k: [] for k in KS}
 
+    # Per-query rows, persisted so the MDE analysis can use the *paired*
+    # differences rather than two independent standard deviations. The paired
+    # variance is what matters: the calibration's two conditions are measured on
+    # the same queries, so their errors are correlated and the unpaired variance
+    # overstates the noise, which would inflate the MDE and could produce a false
+    # "the design is underpowered" conclusion.
+    per_query: list[dict] = []
+
     t0 = time.time()
     for n, (qid, query, gold) in enumerate(prepared, start=1):
         gold_set = set(gold)
@@ -208,6 +216,15 @@ def main(argv: list[str]) -> int:
                 got = len(gold_set & {d for d, _ in fused[:k]})
                 results["B3"][k].append(got / len(gold_set))
 
+        per_query.append(
+            {
+                "query_id": qid,
+                "n_gold": len(gold_set),
+                "B1": {str(k): results["B1"][k][-1] for k in KS},
+                **({"B3": {str(k): results["B3"][k][-1] for k in KS}} if dense else {}),
+            }
+        )
+
         if n % 25 == 0:
             print(f"  {n}/{len(prepared)} queries, {time.time()-t0:.0f}s", flush=True)
 
@@ -223,6 +240,7 @@ def main(argv: list[str]) -> int:
             name: {str(k): summarise(v) for k, v in by_k.items()}
             for name, by_k in results.items()
         },
+        "per_query": per_query,
     }
 
     b3_at_10 = calibration["conditions"].get("B3", {}).get("10", {}).get("mean")

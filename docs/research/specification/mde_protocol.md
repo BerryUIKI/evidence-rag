@@ -135,13 +135,25 @@ report must not use the same language for both.
 
 ---
 
-## Not in scope
+## Implementation status
 
-The simulation itself is code, and this repository contains no code yet
-(`docs/architecture/` is still a decision brief). This document is the procedure;
-implementing it is a Week 3 engineering task once the interface layer exists.
+**Implemented:** `experiments/calibration/mde_analysis.py`, run 2026-12-01.
+Result in `datasets/audit/reports/mde_analysis.json` and
+`datasets/audit/reports/MDE_Analysis.md`; decision in D-024.
 
-The pseudocode above is illustrative and is not a specification of the
-implementation. In particular it omits the resampling scheme and the treatment of
-queries with undefined coverage, both of which `evaluation_protocol.md` §5
-specifies.
+Two points where the implementation differs from the pseudocode above, both
+deliberate:
+
+**It uses the paired variance, not two independent standard deviations.** The
+calibration measured both conditions on the same queries, so their errors are
+correlated. Using the unpaired variance would overstate the noise and inflate the
+MDE — the expensive direction of that mistake, because it can produce a false
+"the design is underpowered" conclusion. The script reports both so the gap is
+visible rather than asserted.
+
+**It also measures the MDE at several comparison counts.** `mde_protocol.md` names
+"reduce the count" as the preferred lever; the script prices that lever at 3, 6,
+12 and 21 comparisons instead of leaving it as advice.
+
+The treatment of queries with undefined coverage (no gold annotation) is handled
+upstream: the calibration drops them before pairing, and records the count.

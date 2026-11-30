@@ -1100,3 +1100,104 @@ results yet, which is the point of deciding it now.
    improvement to cross the 0.60 boundary. Not measured; stated.
 2. The dense index reads the first 1,000 characters of each document (D-022).
 3. One embedding model, no sensitivity analysis.
+
+---
+
+## D-024 — MDE analysis: the design can detect a ~2-point coverage difference
+
+**Date:** 2026-12-01
+**Status:** Active
+**Affects:** `Evaluation_Protocol_v1.md` pre-registration, Gate 5, the pilot design
+
+*Numbers filled in after the run below; see `datasets/audit/reports/mde_analysis.json`
+for the authoritative values.*
+
+**Context.** SPEC §10.1 and `mde_protocol.md` require the minimum detectable effect
+to be estimated before the pilot, because a design that cannot detect its own
+hypothesis is a design that reports "no effect" either way.
+
+**What this analysis does differently from the obvious approach**, and why it
+matters:
+
+1. **It uses the paired variance.** The calibration measured B1 and B3 on the same
+   830 queries, so their errors are correlated. Using two independent standard
+   deviations would overstate the noise and inflate the MDE — which is the
+   expensive direction, because it can produce a false "underpowered" conclusion
+   and lead to a design change that was not needed.
+2. **It measures the MDE at four comparison counts** (3, 6, 12, 21) rather than
+   taking 12 as given. `mde_protocol.md` names "reduce the comparison count" as the
+   preferred lever when the MDE is too large; pricing that lever turns advice into
+   a decision.
+3. **The Holm implementation is verified against a plain loop** on 2,000 random
+   p-value matrices, and its family-wise error rate is checked to be ≈0.05 under
+   the global null. A multiplicity correction that is subtly wrong changes the MDE
+   silently.
+
+**The effect size this is judged against** is the one input the analysis cannot
+derive. `mde_protocol.md` allows either a literature prior or a stated judgement,
+and requires it be fixed in advance. The working figure is **2 coverage points**,
+on the grounds that a smaller difference would not survive the judge noise SPEC
+§9.6 already flags as fatal. That figure is recorded here so the judgement is
+visible and arguable rather than implicit.
+
+### The run
+
+`MDE_Analysis.md`, `mde_analysis.json`. Measured on all 830 calibration queries.
+
+| | |
+|---|---|
+| Paired sd (B3 − B1) | 0.1682 |
+| **MDE at m=12, 80% power, α=0.05** | **2.17 coverage points** |
+| MDE if the unpaired variance were used | 3.75 points |
+| Pre-declared threshold | 2.0 points |
+
+**2.17 > 2.00 — the design as specified does not meet its power target.** By
+`mde_protocol.md` step 5 that requires action before any experiment runs.
+
+### The levers, tested rather than argued
+
+**Reducing the comparison count fails.** 12 → 3 comparisons buys 0.28 points
+(2.17 → 1.89). The protocol names this as the preferred lever; measured, it is
+neither effective nor cheap.
+
+**Stratification fails, and in an instructive way.** 79% of the paired signal comes
+from the 1-gold stratum — which has the *worst* MDE, 5.66, because single-gold
+coverage is binary and its sd is 0.25. The best-powered stratum (4+ gold) carries
+−1.6% of the signal. **Stratification concentrates the effect and destroys the
+power simultaneously.** This was the intuitively obvious fix and it is wrong.
+
+**Changing the metric works but costs D-023.** `any_gold_retrieved` is binary with
+a 13.4% base rate; McNemar on B1/B3 gives B3-only 36, B1-only 22, p = 0.087 at
+n=830. A better-behaved metric, but it reopens an endpoint decision made the
+previous day.
+
+### What reframes the whole result
+
+**The MDE is computed for the wrong comparison.** B3 − B1 pairs two unrelated
+retrievers (correlation 0.666). The experiment pairs B11 against B9 and B10, which
+share retriever, reranker, corpus and model — their paired sd should be much
+smaller:
+
+| Paired sd | MDE | Scenario |
+|---|---|---|
+| 0.1682 | 2.17 | as measured |
+| 0.0841 | **1.08** | half of it |
+| 0.0420 | 0.54 | a quarter |
+
+**The design's power depends on a quantity that cannot be measured until B9
+exists, and the available proxy is an upper bound.**
+
+### Decision
+
+**Do not change the endpoint yet.** Option B rests on a variance the experiment
+probably will not have, and D-023 was fixed one day ago. Reopening it to fix a
+possibly-nonexistent problem is worse than the problem.
+
+**Build B9 and B10, then measure their paired variance on 150 queries.** About $30
+in model calls and a day of implementation. The outcome is decidable:
+
+- paired sd ≤ ~0.10 → MDE < 1.3 → **D-023 stands unchanged**
+- paired sd ≈ 0.17 → MDE 2.17 → **Option B required, D-023 reopened**
+
+That question is empirical, not analytical, which is why this analysis stops
+there rather than picking a redesign.

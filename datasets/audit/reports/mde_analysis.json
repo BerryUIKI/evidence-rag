@@ -1,0 +1,43 @@
+{
+  "endpoint": "gold_relative_coverage",
+  "k": 10,
+  "queries": 830,
+  "comparison_count": 12,
+  "observed_paired_difference_B3_minus_B1": 0.010677,
+  "sd_paired": 0.168193,
+  "sd_unpaired": 0.290139,
+  "variance_inflation_if_unpaired": 2.976,
+  "b3_frac_at_zero": 0.8663,
+  "b3_frac_at_one": 0.0349,
+  "mde_paired": {
+    "mde": 0.021709071467635038,
+    "mde_points": 2.171,
+    "power_at_mde": 0.795,
+    "power_at_half_mde": 0.155,
+    "alpha": 0.05,
+    "target_power": 0.8,
+    "comparisons": 12,
+    "n": 830,
+    "trials": 4000,
+    "critical_t_uncorrected": 1.9628
+  },
+  "mde_if_unpaired": {
+    "mde": 0.037448934724384014,
+    "mde_points": 3.745,
+    "power_at_mde": 0.795,
+    "power_at_half_mde": 0.155,
+    "alpha": 0.05,
+    "target_power": 0.8,
+    "comparisons": 12,
+    "n": 830,
+    "trials": 4000,
+    "critical_t_uncorrected": 1.9628
+  },
+  "mde_by_comparison_count": {
+    "3": 1.891,
+    "6": 2.046,
+    "12": 2.17,
+    "21": 2.257
+  },
+  "correlation_B1_B3": 0.6663
+}
