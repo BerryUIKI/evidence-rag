@@ -1201,3 +1201,91 @@ in model calls and a day of implementation. The outcome is decidable:
 
 That question is empirical, not analytical, which is why this analysis stops
 there rather than picking a redesign.
+
+---
+
+## D-025 — B9 and B10 are implemented; the paired-variance measurement is blocked on credentials
+
+**Date:** 2026-12-01
+**Status:** **Blocked** — implementation complete, measurement not run
+**Affects:** D-023, D-024, ADR-005, Gate 3b
+
+**Context.** D-024 concluded that the design's MDE (2.17 coverage points) was
+computed on the wrong comparison, and that measuring B9 − B10's paired variance
+would decide whether the endpoint decision stands.
+
+### What was built
+
+**`evidence_rag/core/loop.py`** — the file ADR-005 exists for. One loop, memory as
+a strategy, capabilities as a declared set that generates the tool list.
+
+**`evidence_rag/core/llm.py`** — the ADR-004 client: content-addressed cache keyed
+on model version + prompt + params + tool set, so a cache hit cannot come from a
+different model.
+
+**`experiments/pilot/run_b9_b10_pilot.py`** — the measurement itself.
+
+**`evidence_rag/tests/test_loop_contract.py`** — 8 tests, all passing, none
+requiring a model.
+
+### ADR-005's central claim is now tested, not asserted
+
+The risk ADR-005 named was specific: if the memory contract is wide, B9 can satisfy
+it with empty implementations and thereby *possess* the structured-state
+capability while nominally lacking it.
+
+`test_b9_memory_has_no_structured_methods` asserts that `ScratchpadMemory` has no
+`gaps`, `subquestions`, `coverage`, `contradictions` or `unresolved_gaps`
+attribute. The absence is structural. If a future change adds one, that test
+fails, which is the only way this guarantee survives future edits.
+
+Three further tests cover the other contracts:
+
+- B9 and B10 differ by exactly `{"dedup_blacklist"}` (SPEC §7's "one rule")
+- both hold the **full** action space (ADR-005 criterion: otherwise the comparison
+  measures tool access as well as structure)
+- B10's rule is verified end to end through the loop: on a retriever that always
+  returns the same documents, B9 runs all three rounds and B10 stops with
+  `no_new_documents` after one
+
+And `test_no_state_derivable_by_flag` covers Gate 4's requirement: the
+unstructured counterpart comes from `memory_kind="none"`, not from a second
+implementation.
+
+### What did not happen
+
+**The measurement.** This machine has no `ANTHROPIC_API_KEY` and no other
+configured credential. The pilot refuses to run:
+
+> REFUSING TO RUN: no ANTHROPIC_API_KEY.
+> This pilot measures between-condition variance. A stub makes every condition
+> identical and yields a variance of zero, which would certify the design falsely.
+
+That refusal is deliberate and is the important design choice here. Every other
+part of this project degrades safely when something is missing; this measurement
+does not. A stub decision function produces **paired sd = 0**, a perfect MDE, and
+a false green light on the endpoint decision. Refusing is the only safe behaviour.
+
+The code path was verified to reach the API by supplying a deliberately invalid
+key: it produced a 401 from the gateway, which confirms everything up to the
+credential check works.
+
+### Consequence
+
+**D-023 remains open** and D-024's decision (do not change the endpoint yet)
+remains the correct posture. Neither can be resolved without a model.
+
+Two things are now known that were not:
+1. The loop satisfies SPEC §8 and Gate 4, verified by test.
+2. The pilot costs about $30 and is one command away.
+
+### What the measurement would settle
+
+| paired sd (B10 − B9) | MDE | outcome |
+|---|---|---|
+| ≤ 0.10 | < 1.3 points | D-023 stands unchanged |
+| ≈ 0.17 | ≈ 2.17 points | Option B required, D-023 reopened |
+| between | — | compute and judge |
+
+Nothing else in Phase 1 is blocked on this. Week 1's remaining item is RAPTOR,
+Week 2's remaining items need no model, and MuSiQue's audit is untouched.
