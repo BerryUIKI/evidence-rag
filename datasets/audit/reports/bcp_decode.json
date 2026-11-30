@@ -1,0 +1,69 @@
+{
+  "dataset": "Tevatron/browsecomp-plus",
+  "shard_dir": "C:/tmp/bcp_probe/data",
+  "rows_checked": 138,
+  "decode_scheme": "base64 + XOR against a repeating SHA-256 key derived from the benchmark canary; reimplements scripts_build_index/decrypt_dataset.py from texttron/BrowseComp-Plus",
+  "scope_note": "B-BCP-04 as SPEC words it ('decoded identifiers map onto the corpus') requires the separate corpus download and is NOT checked here. This run checks uniqueness within a record only.",
+  "checks": {
+    "B-BCP-01": {
+      "name": "query decodes to readable text",
+      "pass": 138,
+      "fail": 0,
+      "failures": []
+    },
+    "B-BCP-02": {
+      "name": "answer decodes to a plausible short answer",
+      "pass": 138,
+      "fail": 0,
+      "failures": []
+    },
+    "B-BCP-03": {
+      "name": "doc fields decode to docids",
+      "pass": 138,
+      "fail": 0,
+      "failures": []
+    },
+    "B-BCP-04": {
+      "name": "decoded docids unique within record",
+      "pass": 138,
+      "fail": 0,
+      "failures": []
+    },
+    "B-BCP-05": {
+      "name": "gold doc text and url decode",
+      "pass": 138,
+      "fail": 0,
+      "failures": []
+    }
+  },
+  "stats": {
+    "gold_docs_per_query": {
+      "n": 138,
+      "mean": 2.6014,
+      "min": 1,
+      "max": 9,
+      "median": 2
+    },
+    "evidence_docs_per_query": {
+      "n": 138,
+      "mean": 6.4783,
+      "min": 2,
+      "max": 12,
+      "median": 6
+    },
+    "negative_docs_per_query": {
+      "n": 138,
+      "mean": 76.9855,
+      "min": 3,
+      "max": 183,
+      "median": 76
+    },
+    "gold_overlap_with_evidence": {
+      "n": 138,
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "median": 1.0
+    }
+  }
+}

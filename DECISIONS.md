@@ -639,3 +639,69 @@ reports its failed predictions is at least falsifiable.
 **What v2 does not do.** It does not claim Gate 1 is passed. That is a review
 decision, and `gate1_evidence.md` exists so that decision can be made against
 evidence rather than against prose.
+
+---
+
+## D-017 — BrowseComp-Plus decodes cleanly; three findings change the Week 2 plan
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `evaluation_protocol.md` §2.2, `endpoint_decision_gate.md`,
+`datasets/audit/reports/BCP_Decode_Report.md`
+
+**Context.** Gate 2a's first criterion is that BrowseComp-Plus's obfuscated fields
+decode cleanly, and nothing downstream is possible until they do. One shard
+(`test-00005-of-00006.parquet`, 138 records — the whole shard, not a sample) was
+downloaded and checked end to end.
+
+**Result: all five decodability checks pass, 138/138.** The scheme is the
+benchmark's own, reimplemented from
+`texttron/BrowseComp-Plus:scripts_build_index/decrypt_dataset.py`: base64, then XOR
+against a repeating SHA-256 key derived from the canary string.
+
+**Gate 2a is partial, not passed.** Two criteria remain and both are the expensive
+ones: decoded docids mapping onto the corpus (needs the 2.78 GB download) and an
+independent index build. The credential-critical risk — can this dataset be read at
+all — is settled.
+
+### Finding 1 — gold counts are far more skewed than "≈2.9 average" implies
+
+The spec quotes an average of 2.9 gold documents per query. The measured
+distribution over 138 records:
+
+| gold docs | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| queries | 50 | 28 | 28 | 12 | 9 | 4 | 5 | 1 | 1 |
+
+**36% of queries have exactly one gold document.** On a single-gold query,
+coverage is binary — 0 or 1, nothing between. That compresses the effective sample
+size further than `endpoint_decision_gate.md` assumed, and it makes the middle
+decision band (budget-to-full-coverage) the likely outcome rather than the
+pessimistic one: a metric with only two values per query has almost no power as a
+mean, but "was the whole set retrieved within N calls" is a well-behaved indicator.
+
+**Consequence:** `endpoint_decision_gate.md`'s measurement should report the
+gold-count distribution alongside the recall curve, and the band decision should
+weight the fraction of single-gold queries, not only the mean recall.
+
+### Finding 2 — `gold_docs` is a strict subset of `evidence_docs`
+
+Overlap is 1.0 on every record. This was not stated anywhere in the specification,
+and it makes "complete coverage" ambiguous in a way that matters: complete *gold*
+coverage and complete *evidence* coverage are different targets, the second
+strictly harder.
+
+`schemas/per_query_result.json` already stores the two fields separately, so no
+schema change was needed. `evaluation_protocol.md` §2.2 now says **gold** explicitly
+and forbids paraphrasing the metric as "complete evidence coverage".
+
+### Finding 3 — the first version of check B-BCP-04 was wrong, and the data showed it
+
+The check unioned the three doc lists and failed all 138 records with 2–4
+"duplicates" each. The duplicates were gold documents reappearing in
+`evidence_docs` — the intended design. The check now tests uniqueness within each
+list, and finding 2 came out of investigating the failure.
+
+**This is the argument for running checks against real data rather than reasoning
+about them.** A plausibility argument for "docids should be unique within a record"
+would have passed review and been wrong.

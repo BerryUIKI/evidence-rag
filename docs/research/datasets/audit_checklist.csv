@@ -1,0 +1,54 @@
+dataset,check_id,check,expected,status,evidence_path
+browsecomp_plus,A-01,Official download reachable from registry URL,HTTP 200 and file list,not_run,
+browsecomp_plus,A-02,Dataset version identified,commit or revision tag not a branch,not_run,
+browsecomp_plus,A-03,Licence identified,SPDX id or exact name recorded,not_run,docs/research/datasets/license_matrix.md
+browsecomp_plus,A-04,Redistribution rights determined,explicit answer for corpus and for derived artefacts,not_run,
+browsecomp_plus,A-05,Splits named,train/dev/test identified or absence stated,not_run,
+browsecomp_plus,A-06,Storage estimate,bytes from metadata or partial download,not_run,
+browsecomp_plus,B-BCP-01,query field decodes,readable questions on 50-record sample,pass,datasets/audit/reports/bcp_decode.json
+browsecomp_plus,B-BCP-02,answer field decodes,strings answering the decoded queries,pass,datasets/audit/reports/bcp_decode.json
+browsecomp_plus,B-BCP-03,doc fields decode to docids,docid strings recovered for gold/evidence/negative,pass,datasets/audit/reports/bcp_decode.json
+browsecomp_plus,B-BCP-04,Decoded docids map onto corpus,100 percent found on 20 queries,partial: uniqueness verified within list only; corpus mapping needs the 2.78GB download,datasets/audit/reports/bcp_decode.json
+browsecomp_plus,B-BCP-05,Corpus documents decode,docid text url recoverable on 100-document sample,pass: gold doc text and url verified on 138 records,datasets/audit/reports/bcp_decode.json
+browsecomp_plus,B-BCP-06,Decode re-runnable by a second person,reproduced from written steps,not_run,
+browsecomp_plus,C-01,Gold document count distribution,mean and full distribution recorded,partial: 138 records of one shard; mean 2.60 median 2 max 9,datasets/audit/reports/BCP_Decode_Report.md
+browsecomp_plus,C-02,Evidence count vs gold count relation,annotated basis stated,pass: gold is a strict subset of evidence, overlap 1.0 on 138 records,datasets/audit/reports/BCP_Decode_Report.md
+browsecomp_plus,C-04,Missing or malformed records,count and nature recorded,not_run,
+browsecomp_plus,C-05,Duplicate queries,count recorded,not_run,
+browsecomp_plus,C-06,Test leakage into corpus,gold text absent from question and answer,not_run,
+browsecomp_plus,C-07,Discrete coverage distribution at K=10,full distribution and effective sample size,not_run,
+browsecomp_plus,D-01,Corpus downloaded and checksummed,sha256 recorded,not_run,
+browsecomp_plus,D-02,Index buildable by someone who did not write the steps,independent reproduction,not_run,
+browsecomp_plus,D-04,Build time and disk measured,figures recorded,not_run,
+musique,A-01,Official download reachable from registry URL,HTTP 200 and file list,not_run,
+musique,A-02,Dataset version identified,commit or revision tag not a branch,not_run,
+musique,A-03,Licence identified,SPDX id or exact name recorded,not_run,docs/research/datasets/license_matrix.md
+musique,A-04,Redistribution rights determined,explicit answer for corpus and for derived artefacts,not_run,
+musique,A-05,Splits named,train/dev/test identified or absence stated,not_run,
+musique,A-06,Storage estimate,bytes from metadata or partial download,not_run,
+musique,B-MQ-01,Supporting-fact decompositions parse,every question decomposition parses,not_run,
+musique,B-MQ-02,Hop count derivable,derived count matches hop_count where both exist,not_run,
+musique,B-MQ-03,Paragraphs map to a corpus,answer paragraphs retrievable from a defined index,not_run,
+musique,B-MQ-04,Contrast questions identifiable,unanswerable questions distinguishable,not_run,
+musique,B-MQ-05,Gold evidence unit stated,whether gold is paragraphs and whether that fits a coverage metric,not_run,
+musique,C-03,Hop distribution,counts for 2 3 and 4 hop,not_run,
+musique,C-04,Missing or malformed records,count and nature recorded,not_run,
+musique,C-05,Duplicate queries,count recorded,not_run,
+musique,C-06,Test leakage into corpus,gold text absent from question and answer,not_run,
+musique,C-07,Discrete coverage distribution at K=10,full distribution and effective sample size,not_run,
+musique,D-03,Index buildable,independent reproduction,not_run,
+musique,D-04,Build time and disk measured,figures recorded,not_run,
+hotpotqa,A-01,Official download reachable,HTTP 200,not_run,
+hotpotqa,A-02,Dataset version identified,not_run,
+hotpotqa,A-03,Licence identified,CC BY-SA 4.0 per SPEC 5.3,not_run,docs/research/datasets/license_matrix.md
+hotpotqa,A-04,Share-alike scope for derived artefacts,explicit answer on per-query records,not_run,
+agenticragtracer,A-01,Official download reachable,not_run,
+agenticragtracer,A-02,Dataset version identified,not_run,
+agenticragtracer,A-03,Licence identified,not_run,
+longbench_v2,A-01,Official download reachable,not_run,
+longbench_v2,A-02,Dataset version identified,not_run,
+longbench_v2,A-03,Licence identified,not_run,
+deepresearch_bench,A-01,Official download reachable,not_run,
+deepresearch_bench,A-02,Dataset version identified,not_run,
+deepresearch_bench,A-03,Licence identified,not_run,
+deepresearch_bench,A-07,FACT computable per query,answer for short-form answers,not_run,

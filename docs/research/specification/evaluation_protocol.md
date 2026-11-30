@@ -70,6 +70,14 @@ queries slightly, and those are different results.
 complete(q) = (gold_docids(q) ⊆ final_docids(q))
 ```
 
+**Gold, not evidence.** BrowseComp-Plus supplies both `gold_docs` and
+`evidence_docs`, and the Week 2 audit established that `gold_docs` is a **strict
+subset of `evidence_docs`** — overlap 1.0 on all 138 records checked
+(`datasets/audit/reports/BCP_Decode_Report.md`). "Complete coverage" therefore has
+two possible meanings with different difficulty, and only the gold reading is used
+anywhere in this project. The function above is named `complete(gold…)` for that
+reason; do not paraphrase it as "complete evidence coverage".
+
 Required by the middle and high bands of the Week 2 endpoint decision
 (`endpoint_decision_gate.md`).
 

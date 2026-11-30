@@ -8,9 +8,17 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
-# Data — corpora are large and licensed; never commit them
-datasets/
-!datasets/README.md
+# Data — corpora are large and licensed; never commit them.
+#
+# Anchored with a leading slash on purpose. Without it, `datasets/` matches a
+# directory named `datasets` at ANY depth — which silently ignored
+# `docs/research/datasets/` (the audit plan, licence matrix, checklist and Gate 2
+# evidence) for three commits. Anchoring is the fix; the exception below is
+# orthogonal.
+/datasets/
+!/datasets/audit/
+!/datasets/audit/**
+!/datasets/README.md
 
 # Experiment artifacts
 logs/
