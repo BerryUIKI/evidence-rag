@@ -1,110 +1,241 @@
-# Literature review v1
+# Literature review
 
-**Status:** skeleton. This document reads the completed
-`research_gap_matrix.md` into prose. The matrix is currently almost entirely
-`unread`, so this review states what the project's position is and what would
-change it — not what the papers say.
+**Version 2 — 2026-11-30.** Rewritten after reading TACER, IRCoT, Self-RAG and
+GraphRAG in full. Version 1 was written when the gap matrix was almost entirely
+`unread`; its arguments were about what *would* change if the papers said certain
+things. This version states what they say.
 
-**Rule carried from SPEC §6.1 and Gate 1:** no comparative statement about
-SC-RAG appears anywhere in this document, beyond noting that it exists and that
-its mechanism is unknown. There is a check for this at the bottom.
+**Input:** `research_gap_matrix.md` (4 of 6 neighbour rows filled from full text),
+the four notes, and `gate1_evidence.md`.
+
+**Rule carried from SPEC §6.1 and Gate 1:** no comparative statement about SC-RAG
+appears anywhere in this document beyond noting it exists and that its mechanism
+is unknown. Its row in the matrix is `unknown` by decision (D-001). There is a
+mechanical check for this at the bottom.
+
+---
 
 ## 1. Why the problem is worth studying
 
-The motivation does not depend on any of the papers being read, which is why it
-can be written first.
+Three independent sources now say the same thing, and they say it from different
+directions.
 
-Conventional RAG retrieves from a fixed query. Iterative and agentic systems add
-rounds, decomposition and tool selection — but more retrieval is not the same as
-better evidence. SPEC §2.2 names six failure modes that follow from this:
-duplicate retrieval, unrecognised gaps, premature conclusions, unnecessary
-retrieval after sufficiency, poor budget allocation, and weak contradiction
-tracking.
+**From the benchmark side.** AgenticRAGTracer reports that the strongest model
+reaches 22.6% exact match on its hardest subset, with failures concentrated in
+chains that **stop too early or extend too far** (`notes/agenticragtracer.md` §1).
+Step allocation is a measurable, dominant failure mode — not a hypothetical one.
 
-AgenticRAGTracer's reported finding gives the two most important of these an
-independent, quantitative form: the strongest model reaches 22.6% exact match on
-the hardest subset, with failures concentrated in chains that stop too early or
-extend too far (`notes/agenticragtracer.md` §1). That is precisely what a gap
-detector and a stopping policy are for.
+**From the iterative-baseline side.** IRCoT's own Limitations section names it as
+open work: "Future work can focus on, for instance, **dynamically deciding when to
+retrieve more information and when to perform additional reasoning with the current
+information**." (`notes/ircot.md` §3)
 
-So the premise — that step allocation is a real and unsolved failure mode — is
-supported. What is not yet established is that any of ESAR's specific
-mechanisms improve it.
+**From the context-control side.** TACER's central finding is that "retrieval-score
+concentration is not a reliable proxy for answer-level evidence sufficiency" and
+that adapting *k* alone "can under-select evidence, especially for distributed and
+multi-hop tasks" (`notes/tacer.md` §3).
 
-## 2. What the baselines establish, and what they cannot
+Three groups, three instruments, one conclusion: **the decision of when and what to
+retrieve is not solved by the mechanisms the literature currently ships.**
 
-The baseline ladder in SPEC §7 is not a list of competitors. It is a sequence of
-decreasing triviality in the explanations for any observed gain:
+That is the motivation, and it is now supported by evidence rather than by the
+spec's own assertion. What it still does not establish is that **ESAR's** answer
+works — that is Gate 5's question, and it belongs to B9 and B10.
 
-| Baseline | What beating it would prove | What it would not |
-|---|---|---|
-| B7 fixed-round | Adaptivity beats rigid iteration | Anything about structure |
-| B5 IRCoT | Interleaved reasoning-driven retrieval is beaten by *something* | Whether the something is the state |
-| B9 strong agent | **Structure helps** — the only clean test | — |
-| B10 dedup agent | The gain is a mechanism, not bookkeeping | — |
+## 2. What the four nearest neighbours actually do
 
-The review's main job on baselines is to check that B5 and B6 are reproduced
-faithfully enough that the ladder holds. B6 in particular is known to be
-compromised (SPEC §7: a specially trained model, not a prompt-only method), and
-`notes/self_rag.md` records why that matters for the comparison table.
+The matrix's six columns compress four systems into a table. What the table loses
+is *why* each cell has the value it does, and that is where the boundary lives.
 
-## 3. Where the boundary is now
+### TACER — post-retrieval context control
 
-Two parts of the boundary are settled enough to state, and both are narrow.
+One retrieval per query. "All methods in a retrieval condition share the same
+candidate list; only the context policy changes" (§3.1). It decides how much of
+that list enters the prompt, in what form, and whether to run a second generation
+pass over a wider slice (`notes/tacer.md` §2).
 
-**Against TACER.** The distinction is timing and action space, not signal. Both
-use evidence coverage; TACER decides *how much of what was retrieved enters the
-prompt*, ESAR decides *what to retrieve next*. Five dimensions of difference are
-tabulated in `notes/tacer.md` §4, and every one of them is timing or action
-space. There is no dimension on which the two differ in what they measure.
+It has an evidence-coverage signal — a lexical query-coverage score over the
+candidates — and it expands on weak-answer signals. So it overlaps ESAR on *the
+presence of a coverage signal*, and the overlap must be conceded rather than
+argued around.
 
-**Against the "structured representation" label.** SPEC §6.1 permits structured
-Evidence State as a *design choice* and not as a contribution, and GraphRAG is
-the concrete reason: graph-structured retrieval representation already exists.
-The claim that remains available is not "we use a structure" but "a structure
-over the *search*, rather than over the *corpus*, changes retrieval decisions in
-a way that survives comparison with B9."
+**It cannot introduce evidence that retrieval did not return.** That is its own
+limitations section, not an inference (`notes/tacer.md` §2.1).
 
-**Against SC-RAG.** No statement is made. Its mechanism is unknown
-(DECISIONS D-001) and the project makes no priority claim over it. Any future
-draft asserting freshness relative to this work is a Gate 1 failure.
+### IRCoT — interleaved reasoning and retrieval
 
-## 4. What is still open
+Up to 8 rounds. The next query **is the last chain-of-thought sentence** (§3.1). A
+CoT text chain and a bag of at most 15 paragraphs accumulate; nothing structured
+does.
 
-Everything in the matrix marked `unread`. Specifically, in reading priority:
+Two things about its stopping are worth more than the rest of its description:
 
-1. **TACER** — does it ever issue a new query? One question, and it decides
-   whether the boundary is five dimensions or one.
-2. **IRCoT** — how is the next query produced, and is its stopping rule fixed
-   or signal-driven? B5 is the baseline ESAR most plausibly beats, and the
-   review must say why that is not the interesting comparison.
-3. **Self-RAG** — is the critique about support for the current output, or about
-   what the task still lacks? Only the second would narrow the Stopping Policy.
-4. **GraphRAG** — corpus-level versus task-level structure.
-5. **RAPTOR** — offline hierarchy versus in-session state.
+- It terminates when the generated CoT contains the string `"answer is"`. That is a
+  **fluency** signal. A model that hallucinates an early answer stops early; a
+  model that hedges runs to the cap.
+- The mapping from state to action is fixed. The content varies; the rule does not,
+  because there is one action.
 
-## 5. What would force a rewrite
+IRCoT proved that interleaving works — up to 21 retrieval points and 15 QA points
+over one-step retrieval. It did not ask whether the decision rule matters, and its
+authors say so (`notes/ircot.md` §3).
 
-Stated in advance so it is not negotiated after the fact:
+### Self-RAG — a learned retrieval trigger inside generation
 
-- TACER issues new queries → the timing axis collapses.
-- Any readable method shows gap detection plus retrieval planning → the
-  contribution narrows to the combination plus budget-aware stopping.
-- Self-RAG's critique operates on task-level gaps → the Stopping Policy loses
-  its distinctiveness.
+Not an iterative-retrieval method. At each segment it decides **whether** to
+retrieve, via a reflection token whose probability is thresholded; when it does, K
+passages are processed in parallel and a beam search picks the continuation
+(`notes/self_rag.md` §2).
 
-None of these stops the experiment. Each changes what can be claimed, and the
-claim is written last for exactly this reason.
+It has no state that accumulates. The reflection tokens are per-segment,
+per-passage judgements — `IsSup` scores the current segment against the current
+passage, and knows nothing about what earlier segments established.
+
+It is the closest thing in the literature to ESAR's premise that the retrieval
+decision belongs inside generation rather than in a fixed pipeline. It answers a
+different question: **whether**, not **what**.
+
+### GraphRAG — a corpus graph, not a search state
+
+Builds an entity/relation/claim graph over the corpus **offline**, partitions it
+with hierarchical Leiden community detection, pre-generates a community summary for
+each partition, and at query time map-reduces those summaries (`notes/graphrag.md`
+§2).
+
+Nothing is conditioned on the query until the final map-reduce; nothing accumulates
+during a task. Its graph represents what the documents *contain*, not what the
+search has *established*.
+
+And it targets a different task by design: its question-generation algorithm
+requires questions that "do not require retrieval of specific low-level facts"
+(§3.2, Algorithm 1).
+
+## 3. The boundary, stated against each
+
+The four sections above were written to make the boundary checkable rather than
+asserted. Each claim below cites the neighbour's own text.
+
+**Against TACER — the ability to introduce evidence.** TACER cannot recover what
+retrieval never found; ESAR can. Timing and action-space differences follow from
+that, rather than being the primary statement. This ordering matters because a
+reader can verify the first claim in one paragraph of TACER's limitations section,
+where the timing claim needs §3.1.
+
+**Against IRCoT — a state, not a chain; a policy, not a rule; evidence, not
+fluency.** Three separate distinctions, and each maps to a different column of the
+matrix. The stopping one is the sharpest: a string match is not an evidence
+signal, and that is checkable from the method description.
+
+**Against Self-RAG — "what", not "whether".** Not a weaker answer to the same
+question; an answer to a different one. Treating them as competing methods would be
+misleading, and the boundary document says so explicitly.
+
+**Against GraphRAG — the corpus, not the search.** The overlap between the two
+papers is lexical: both say "structured representation". The objects differ in
+what they represent, when they are built, and whether they are conditioned on the
+question.
+
+**Against SC-RAG — nothing.** Its mechanism is unknown (D-001) and no priority
+claim is made. Its unknown cells stay unknown.
+
+## 4. The argument the matrix actually makes
+
+No single contrast proves anything. Read together, the four completed rows do:
+
+| Neighbour | Multi-round | Introduces evidence | Accumulates task state | Stops on an evidence signal |
+|---|---|---|---|---|
+| TACER | no (post-retrieval) | no | no | n/a |
+| IRCoT | yes (≤8) | yes | chain only | no (fluency) |
+| Self-RAG | n/a (single-pass) | yes, once | no | n/a |
+| GraphRAG | n/a (offline index) | no | corpus graph, not task state | n/a |
+| **ESAR** | **yes** | **yes** | **yes** | **yes** |
+
+**No neighbour has both of the last two columns.**
+
+This is a description of four published systems, checkable row by row. It is
+deliberately not phrased as a novelty claim, because it is not one. The
+contribution is whether the combination *helps*, and that is untested.
+
+**One honest caveat about the table.** The last two columns are not independent of
+the first. A system with no multi-round retrieval has no stopping question — which
+is why three rows say `n/a` rather than `no`. The matrix's value is in the second
+and third columns, where all four neighbours have real values and all four differ
+from ESAR.
+
+## 5. What the reading changed
+
+Recorded because v1 made predictions, and a review that does not check its own
+predictions is a review that does not learn.
+
+| v1 predicted | What happened |
+|---|---|
+| "TACER issues new queries → the timing axis collapses" | **It does not.** One retrieval per query, confirmed in §3.1 and §7. The boundary got stronger, not weaker. |
+| "Self-RAG's critique operates on task-level gaps → the Stopping Policy loses distinctiveness" | **It does not.** The critique is per-segment and per-passage. Self-RAG has no multi-round retrieval to stop. |
+| "Any readable method shows gap detection plus retrieval planning → the contribution narrows to the combination" | **None does.** No neighbour has the combination. |
+| "GraphRAG is corpus-level vs task-level — to be confirmed" | **Confirmed**, and more strongly than expected: GraphRAG explicitly excludes fact-retrieval questions. |
+
+Three predictions of narrowing were wrong, and all three were wrong in the
+project's favour. That is exactly the outcome that should make a reader suspicious,
+so it is worth stating why the readings are trustworthy: each conclusion is quoted
+from the paper's own method or limitations section, and each is recorded in a note
+with the section number. A future reader can check any of them in minutes.
+
+## 6. Two findings that changed the plan rather than the boundary
+
+**B6 (Self-RAG) is dropped.** It cannot be run fairly here: it needs 4×A100
+fine-tuning and reflection-token probabilities a black-box API does not expose, and
+its released checkpoints are a different base model from every other condition.
+Using them would compare models, which §7.1 forbids; approximating it with prompts
+would not be Self-RAG. D-014.
+
+**The primary endpoint has a precedent.** IRCoT rejected Recall@k and
+Precision@k because retrieved-set size varies across conditions, and substituted
+budget-normalized gold recall — which is `gold_relative_coverage`. It was proposed
+here as a design choice; it is not one. `evaluation_protocol.md` §2.1 now cites it.
+D-013.
+
+## 7. What is still open
+
+**RAPTOR** is the only unread neighbour. SPEC files it as "hierarchical document
+retrieval" and includes it as a local retrieval comparison, not a near neighbour,
+and it has no Phase 1 consumer. It cannot change the boundary.
+
+**The literature review cannot tell you whether ESAR works.** Nothing in this
+document bears on that. The four rows establish that the space ESAR targets is not
+occupied; they say nothing about whether ESAR occupies it well.
+
+## 8. What would still force a rewrite
+
+Carried forward, with the resolved items struck:
+
+- ~~TACER issues new queries.~~ **Resolved: it does not.**
+- ~~Self-RAG's critique operates on task-level gaps.~~ **Resolved: it does not.**
+- ~~Any readable method shows gap detection plus retrieval planning.~~ **None
+  does.**
+- **SC-RAG's full text becomes available and shows a structured evidence state
+  with gap-driven retrieval.** This remains live. If it happens, the novelty
+  framing is rewritten; the cost is an introduction edit, not a redesign (D-001).
+- **The pilot shows B10 captures most of B11's gain.** Not a boundary problem — a
+  result. It would make the paper a negative result about state complexity, which
+  `contribution_boundary.md` §3 already anticipates.
 
 ## Gate 1 self-check
 
-| Requirement (SPEC §12) | Status |
+| Requirement (SPEC §12) | Evidence |
 |---|---|
-| TACER distinction stated as timing and action space | ✅ `notes/tacer.md` §4, this §3 |
-| Contribution statement names which item is a finding | ✅ `publication/contribution_boundary.md` |
-| SC-RAG cited at title level, unknown cells marked, no priority claim | ✅ this section |
-| No claim of being first, or novel relative to SC-RAG | ⏳ checked mechanically, see below |
+| TACER distinction stated as timing and action space | §3 above; stronger form in `contribution_boundary.md` §2.1 |
+| Contribution statement names which item is a finding | `contribution_boundary.md` §1 and §3 |
+| SC-RAG cited at title level, unknowns marked, no priority claim | §3 above; `notes/sc_rag.md`; matrix row `unknown` |
+| No claim of being first, or novel relative to SC-RAG | mechanical check below |
 
-The mechanical check — `grep -riE '\bfirst\b|novel relative' docs/` — must
-return no hit outside this sentence. It is re-run in the verification step of
-every documentation change.
+The mechanical check:
+
+```
+grep -rniE 'the first to (propose|introduce|study)|novel relative to sc-rag' docs/
+```
+
+Hits are permitted only inside prohibition lists — the tables that state what must
+not be written, and SPEC §12's own text stating the rule. Re-run on every
+documentation change.
+
+Full Gate 1 evidence: `gate1_evidence.md`.

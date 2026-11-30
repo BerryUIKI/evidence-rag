@@ -15,7 +15,7 @@ paths used here. Without an index, "is Week 1 done?" is answered by memory.
 
 | SPEC name | Path | Status |
 |---|---|---|
-| `Literature_Review_v1.md` | [literature/literature_review.md](literature/literature_review.md) | `partial` — the four decisive works have been read, but the review has not yet been rewritten to reflect what they say |
+| `Literature_Review_v1.md` | [literature/literature_review.md](literature/literature_review.md) | `done` (v2) — rewritten 2026-11-30 after the four full reads; includes a section checking v1's own predictions against what the papers turned out to say |
 | `Research_Gap_Matrix.md` | [literature/research_gap_matrix.md](literature/research_gap_matrix.md) | `partial` — **4 of 6 neighbour rows filled in full** (TACER, IRCoT, Self-RAG, GraphRAG); RAPTOR `unread`, SC-RAG `unknown` by decision |
 | `Paper_Reading_Notes/` | [literature/notes/](literature/notes/) | `partial` — 8 notes; **TACER, IRCoT, Self-RAG and GraphRAG read in full** (2026-11-30), AgenticRAGTracer and BrowseComp-Plus from abstract; 1 closed-access (SC-RAG); 1 skeleton (RAPTOR) |
 | — | [literature/paper_registry.yaml](literature/paper_registry.yaml) | `done` — 9 entries with access and review status |

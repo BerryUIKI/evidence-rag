@@ -585,3 +585,57 @@ decisive for the boundary have been read in full: TACER, IRCoT, Self-RAG,
 GraphRAG. The evidence is collected in `docs/research/literature/gate1_evidence.md`
 and is ready for review. Gate 1 is not declared passed here — that is a review
 decision.
+
+---
+
+## D-016 — Literature review rewritten as v2, with a prediction audit
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `docs/research/literature/literature_review.md`, `docs/research/README.md`
+
+**Context.** v1 of the literature review was written when the gap matrix was
+almost entirely `unread`. Its arguments were conditional: "if TACER issues new
+queries, the timing axis collapses"; "if Self-RAG's critique operates on task-level
+gaps, the Stopping Policy loses distinctiveness". Those were good conditional
+statements, and once the four papers were read they became stale — the conditions
+had been resolved and the prose still spoke as though they had not.
+
+**Decision. v2 replaces v1 in place.** No v1 archive is kept because v1's content
+was entirely forward-looking; there is no finding in it that the new version
+drops. Its three predictions are carried into v2's §5 and checked there, which is
+better than preserving the original text.
+
+**§5 is the part worth keeping.** v2 records what v1 predicted against what the
+papers actually said:
+
+| v1 predicted | Outcome |
+|---|---|
+| TACER issues new queries → timing axis collapses | Did not |
+| Self-RAG's critique is task-level → Stopping Policy loses distinctiveness | Did not |
+| Some method shows gap detection plus retrieval planning → contribution narrows | None does |
+
+**All three predictions of narrowing were wrong, and all three were wrong in the
+project's favour.** That pattern is exactly what should make a reader distrust a
+review, so v2 states it explicitly and then defends the readings: each conclusion
+is quoted from the paper's own method or limitations section, and each is recorded
+in a note with a section number, so any of them can be checked in minutes.
+
+A review that only reports the conclusions it reached is unauditable. A review that
+reports its failed predictions is at least falsifiable.
+
+**What v2 adds beyond v1:**
+
+- §2 describes what each of the four neighbours actually does, not what the matrix
+  cell says — the table compresses away the reason, and the reason is where the
+  boundary lives.
+- §4 states the matrix's argument plainly and then names the caveat: the last two
+  columns are not independent of the first, because a system with no multi-round
+  retrieval has no stopping question. The matrix's value is in columns two and
+  three, where all four neighbours have real, differing values.
+- §6 records the two findings that changed the plan rather than the boundary
+  (B6 dropped, endpoint precedent).
+
+**What v2 does not do.** It does not claim Gate 1 is passed. That is a review
+decision, and `gate1_evidence.md` exists so that decision can be made against
+evidence rather than against prose.
