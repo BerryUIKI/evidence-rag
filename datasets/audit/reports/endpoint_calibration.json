@@ -1,0 +1,83 @@
+{
+  "queries_used": 138,
+  "gold_counts": {
+    "n": 138,
+    "mean": 2.601449,
+    "median": 2.0,
+    "std": 1.773857,
+    "min": 1.0,
+    "max": 9.0,
+    "frac_at_1.0": 0.362319,
+    "frac_at_0.0": 0.0
+  },
+  "single_gold_queries": 50,
+  "single_gold_fraction": 0.3623,
+  "ks": [
+    5,
+    10,
+    20,
+    50,
+    100
+  ],
+  "conditions": {
+    "B1": {
+      "5": {
+        "n": 138,
+        "mean": 0.045894,
+        "median": 0.0,
+        "std": 0.170299,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.021739,
+        "frac_at_0.0": 0.905797
+      },
+      "10": {
+        "n": 138,
+        "mean": 0.05942,
+        "median": 0.0,
+        "std": 0.204074,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.036232,
+        "frac_at_0.0": 0.891304
+      },
+      "20": {
+        "n": 138,
+        "mean": 0.064251,
+        "median": 0.0,
+        "std": 0.210448,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.036232,
+        "frac_at_0.0": 0.884058
+      },
+      "50": {
+        "n": 138,
+        "mean": 0.096981,
+        "median": 0.0,
+        "std": 0.255382,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.057971,
+        "frac_at_0.0": 0.833333
+      },
+      "100": {
+        "n": 138,
+        "mean": 0.144686,
+        "median": 0.0,
+        "std": 0.308253,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.094203,
+        "frac_at_0.0": 0.768116
+      }
+    }
+  },
+  "gate": {
+    "basis": "B1 (dense unavailable)",
+    "value_at_k10": 0.05942,
+    "band": "low",
+    "selected_endpoint": "gold_relative_coverage",
+    "rule": "<0.60 coverage | 0.60-0.85 budget-to-full-coverage | >0.85 efficiency"
+  }
+}

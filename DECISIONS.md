@@ -803,3 +803,95 @@ bytes this audit ran against.
 Three of four criteria met. The remaining one — the index buildable by someone who
 did not write the steps — is procedural rather than technical. `gate2_evidence.md`
 already records how to handle it honestly in a single-person project.
+
+---
+
+## D-020 — BM25 index built; calibration run exposed two query-construction bugs and one unfinishable comparison
+
+**Date:** 2026-12-01
+**Status:** Active (calibration incomplete — B3 pending the dense index)
+**Affects:** `evidence_rag/adapters/bm25_store.py`, `experiments/calibration/`, the
+Week 2 endpoint gate
+
+**Context.** ADR-003 chose SQLite + FTS5 for BM25. The index was built over the
+full corpus: **100,195 documents in 498 s (8.3 min), 4.4 GB on disk.**
+
+A single-document sanity check passed: the query `"Stephen Fontenot music
+neuroscience grant"` returned `97206` as the top hit, which is the gold document
+for the first probe query. That check is why the subsequent failure was caught
+quickly rather than reported as a result.
+
+### Bug 1 — implicit AND made recall exactly zero
+
+The first query construction joined quoted tokens with spaces, which FTS5 reads as
+AND. BrowseComp-Plus queries are 200–400 token reconstructions of a riddle; no
+document contains all of them. The smoke run returned **0.0000 mean recall on all
+30 queries**.
+
+A zero that uniform is a bug, not a finding, and it was caught only because the
+smoke test was 30 queries with per-query output rather than an aggregate.
+
+### Bug 2 — naive OR made queries take 90 seconds
+
+Joining with `OR` fixed recall and produced a worse failure: the first eight common
+tokens of a query ("In", "2022", "an", "article", "was", "published", "by", "a")
+match **99,296 of 100,195 documents**, so `bm25()` had to score nearly the whole
+corpus. Measured: **90–100 s per query**, which makes an 830-query calibration
+take 21 hours.
+
+Fix: stopword removal plus a cap on content terms, longest first. **1.1 s per
+query**, a ~80× improvement, with the candidate set cut by more than an order of
+magnitude.
+
+Both failures are recorded because neither is visible in an aggregate metric and
+both would have poisoned everything downstream: the first as a silently impossible
+result, the second as a run that never finishes.
+
+### Result so far — BM25 only, and why it does not answer the gate
+
+All 138 queries, B1 only:
+
+| K | mean recall | fraction at 1.0 | fraction at 0.0 |
+|---|---|---|---|
+| 5 | 0.0459 | 0.02 | 0.91 |
+| 10 | 0.0594 | 0.04 | 0.89 |
+| 20 | 0.0643 | 0.04 | 0.88 |
+| 50 | 0.0970 | 0.06 | 0.83 |
+| 100 | 0.1447 | 0.09 | 0.77 |
+
+**This does not select the endpoint.** The gate in
+`endpoint_decision_gate.md` is defined on **B3, the strong baseline** — the whole
+point is to ask whether a *strong* retriever already saturates the endpoint. BM25
+at 0.059 says the opposite of saturation and says nothing about B3.
+
+Reporting 0.059 as a gate result would produce the "low" band and the
+`gold_relative_coverage` endpoint, and would be **wrong in the direction that
+wastes the experiment**: a low-band selection assumes headroom exists, when what
+BM25's number actually shows is that a weak retriever retrieves nothing.
+
+### Why the low BM25 numbers are nonetheless informative
+
+Spot inspection of the first query's gold documents shows why:
+
+- The query describes "a person who holds a doctoral degree" whose "two passions
+  could coincide to help a minor".
+- The gold document is titled "Sound Science: Researcher Investigates How Music
+  Alters the Mind" and names **Dr. Yune S. Lee**.
+
+There is almost no lexical overlap. These are multi-hop riddles whose surface
+terms deliberately do not appear in the answer documents. BM25's 0.059 is not a
+bug and not a corpus problem — it is the benchmark working as designed, and it is
+the reason the dense arm matters.
+
+### Unfinished
+
+The dense index is still building (embedding 100,195 documents at ~40 docs/s on
+CPU, per D-011). B3 cannot be computed without it, so **the endpoint gate is not
+yet decidable**. The calibration script and report exist and are re-runnable; the
+report file currently holds a B1-only run and must be regenerated once B3 exists.
+
+### A process note
+
+This run also confirms the value of the smoke test: 30 queries, per-query output,
+under a minute. Both bugs would have been invisible in a 138-query aggregate that
+finished successfully and produced plausible means.
