@@ -705,3 +705,38 @@ list, and finding 2 came out of investigating the failure.
 **This is the argument for running checks against real data rather than reasoning
 about them.** A plausibility argument for "docids should be unique within a record"
 would have passed review and been wrong.
+
+---
+
+## D-018 — A gitignore pattern had been silently hiding the dataset audit docs
+
+**Date:** 2026-11-30
+**Status:** **Fixed** — this entry records a defect found and closed in the same commit
+**Affects:** `.gitignore`, `docs/research/datasets/` (4 files that had never been committed)
+
+**Context.** While staging the BrowseComp-Plus audit, `git status` showed fewer
+files than expected. Investigation found that `docs/research/datasets/` — the audit
+plan, licence matrix, checklist and Gate 2 evidence — had **never been committed**,
+across three commits that appeared to include them.
+
+**Cause.** `.gitignore` line 18 was `datasets/`. Without a leading slash, git treats
+that as matching a directory named `datasets` **at any depth**, so it silently
+ignored `docs/research/datasets/` as well as the intended top-level `/datasets/`.
+`git add -A` respected the ignore and reported nothing.
+
+**Why it went unnoticed.** Every commit message in this repository names the files
+it touched, and the audit documents had not been named in any of them, so there was
+no contradiction to notice. Nothing failed; the files simply were not there.
+
+**Fix.** The pattern is now `/datasets/`, anchored to the repository root. The
+negation rules for the tracked audit tree are unchanged and still work.
+
+**How it was caught.** Not by review and not by any check — by counting:
+`git ls-files docs/research/` returned 28 while `find docs/research -type f`
+returned 32. A discrepancy between what the repository believes it contains and
+what is on disk is the only reliable detector for this class of failure, and it is
+worth running after any change to ignore rules.
+
+**Recorded rather than quietly fixed** because the failure mode generalises: a
+too-broad ignore pattern produces no error, no warning, and no failing test. It
+produces a repository that is missing files everyone believes are committed.
