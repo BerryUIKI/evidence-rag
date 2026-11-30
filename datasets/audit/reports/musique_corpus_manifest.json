@@ -1,0 +1,48 @@
+{
+  "dataset": "MuSiQue v1.0 (Ans + Full, all splits)",
+  "licence": "CC BY 4.0",
+  "dedup_key": "(title, paragraph_text)",
+  "docid_scheme": "mq-<sha256(title \\0 text)[:16]>",
+  "distinct_paragraphs": 139416,
+  "indexed": 139416,
+  "per_split": {
+    "ans_dev": {
+      "records": 2417,
+      "paragraph_slots": 48315,
+      "new_distinct": 21100,
+      "cumulative_distinct": 21100
+    },
+    "ans_train": {
+      "records": 19938,
+      "paragraph_slots": 398724,
+      "new_distinct": 80862,
+      "cumulative_distinct": 101962
+    },
+    "ans_test": {
+      "records": 2459,
+      "paragraph_slots": 49155,
+      "new_distinct": 15572,
+      "cumulative_distinct": 117534
+    },
+    "full_dev": {
+      "records": 4834,
+      "paragraph_slots": 96626,
+      "new_distinct": 3656,
+      "cumulative_distinct": 121190
+    },
+    "full_train": {
+      "records": 39876,
+      "paragraph_slots": 797413,
+      "new_distinct": 14669,
+      "cumulative_distinct": 135859
+    },
+    "full_test": {
+      "records": 4918,
+      "paragraph_slots": 98310,
+      "new_distinct": 3557,
+      "cumulative_distinct": 139416
+    }
+  },
+  "index_path": "C:/tmp/mq_index/bm25.sqlite",
+  "built_utc": "2026-11-30T18:29:19Z"
+}

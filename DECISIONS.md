@@ -1512,3 +1512,82 @@ approximately 105K paragraphs — the same order as BrowseComp-Plus, so the same
 BM25 store indexes it and the same calibration script applies.
 
 Nothing in Week 5 can run on MuSiQue until that corpus exists.
+
+---
+
+## D-029 — MuSiQue open-domain corpus built: 139,416 paragraphs, every gold maps
+
+**Date:** 2026-12-01
+**Status:** Active
+**Implements:** D-028
+
+**The build.** Every split of Ans and Full, deduplicated by
+`(title, paragraph_text)`, docid = `mq-<sha256(key)[:16]>` so rebuilds are
+identical. **139,416 distinct paragraphs**, indexed with the same `BM25Store` as
+BrowseComp-Plus. Index 110 MB.
+
+The total came in 33% above the earlier estimate of ~105,500, which had been
+extrapolated from dev's dedup ratio. The Full splits contribute paragraphs the Ans
+splits never show, and the estimate predated reading dev/test.
+
+**Every gold paragraph maps. 126,035 of 126,035 across all four labelled splits.**
+
+| Split | Gold | Found | Coverage |
+|---|---|---|---|
+| full_dev | 9,133 | 9,133 | 1.000000 |
+| full_train | 63,885 | 63,885 | 1.000000 |
+| ans_dev | 6,404 | 6,404 | 1.000000 |
+| ans_train | 46,613 | 46,613 | 1.000000 |
+
+### Finding 1 — the contrast mechanism is a `null`, and the schema cannot express it
+
+Every unanswerable record has at least one `paragraph_support_idx: null` — 3,675
+such steps in Full-dev, 29,341 in train; the answerable halves have none. **That is
+how MuSiQue encodes "this hop has no supporting paragraph in the supplied list."**
+
+The earlier Full audit counted decomposition *length* and never looked at the index
+values, so this was invisible. The first run of the corpus-mapping script crashed on
+it (`'>=' not supported between NoneType and int`), and the crash was the finding.
+
+**Consequence, and it is a real gap:** `evidence_state_schema_v0.json` has no way to
+represent a hop that cannot be supported. `depends_on` is a list of ids, and
+`supported_claims[].evidence_ids` must be non-empty. A contrast question is exactly
+the case where a hop is unsupportable — and it is the case MuSiQue was selected for.
+
+`evidence_state_schema_v0.json` needs a representation for this before contrast
+questions can be modelled. Recorded as an open item rather than patched in place,
+because the right form is a design question (a nullable support status per hop? a
+gap type?) and not an obvious one.
+
+### Finding 2 — the two annotations agree perfectly
+
+The dataset annotates support twice: `is_supporting` per paragraph, and
+`paragraph_support_idx` in the decomposition. Checked against each other on all
+**67,065 records: zero mismatches.**
+
+A builder trusting only one would inherit whatever the other said. Both agree, so
+either is authoritative.
+
+### Finding 3 — 541 records have zero supporting paragraphs, correctly
+
+`records_with_all_gold_present` is 4,293 of 4,834 in Full-dev, not all of it. The
+541 difference is exactly the bucket of records with zero `is_supporting`
+paragraphs — unanswerable cases where *no* hop is supported. Strongest contrasts in
+the dataset, not a defect.
+
+### What the corpus is not
+
+It is **139K dataset-derived paragraphs**, every one present because some question
+needed it or drew a distractor from it. That is a *closed* corpus in the same sense
+BrowseComp-Plus is — negatives mined around the questions, which SPEC §5.9 already
+flags as a construction-bias concern. It is not a genuine open-domain corpus and
+must not be described as one.
+
+Retrieval difficulty is also untested against the reading version: 18 distractors
+there, 139,416 candidates here. The calibration will show by how much.
+
+### Next
+
+Run the same K-curve calibration on MuSiQue. Its endpoint band is unknown and its
+gold counts differ from BCP's (2.65 paragraphs against 2.90 documents), so
+`gold_relative_coverage` needs its own calibration rather than inheriting BCP's.
