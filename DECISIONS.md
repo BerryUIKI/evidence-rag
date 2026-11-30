@@ -895,3 +895,142 @@ report file currently holds a B1-only run and must be regenerated once B3 exists
 This run also confirms the value of the smoke test: 30 queries, per-query output,
 under a minute. Both bugs would have been invisible in a 138-query aggregate that
 finished successfully and produced plausible means.
+
+---
+
+## D-021 — D-011 was right about the CPU wheel and wrong about what that meant; GPU is 60× faster
+
+**Date:** 2026-12-01
+**Status:** Active
+**Amends:** D-011
+**Affects:** `requirements.txt`, the dense index build, any future embedding work
+
+**Context.** D-011 recorded that `pip install torch` succeeds on Python 3.14 and
+concluded "dense retrieval is viable, with a caveat". The caveat stated was
+tokenisation (256-token truncation). **The CPU-only finding was recorded as a fact
+and not treated as a problem** — `torch.version.cuda` was `None`, and that was
+written down and moved past.
+
+It was a problem. D-011's own measurement — 40–43 docs/s — made a 100,195-document
+index take 41 minutes, and the calibration run needed that index twice (once for
+B3, once for any rerun). The cost was accepted rather than questioned.
+
+### The fix
+
+PyPI's Windows wheels for torch are CPU-only at 0.13 GB. The CUDA builds live on
+PyTorch's own index, and **cp314 Windows wheels exist there** (`cu126`, `cu128`):
+
+```
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+```
+
+A second venv (`/.venv-gpu/`, gitignored) avoids disturbing the CPU one:
+
+| | CPU venv | GPU venv |
+|---|---|---|
+| torch | 2.15.0+cpu | 2.14.1+cu126 |
+| `torch.cuda.is_available()` | False | **True** |
+| device | — | RTX 4060 Ti |
+| measured throughput | 40 docs/s | **2,390 docs/s** |
+| 100,195-document build | ~41 min | **~0.7 min** |
+
+**60×.** The decision to accept the CPU build cost roughly 40 minutes per rebuild
+and bought nothing.
+
+### What this changes
+
+- `requirements.txt` gains the GPU install line and a note that the CUDA wheel is
+  not on PyPI.
+- Any future embedding or reranker work uses the GPU venv. The CPU venv remains the
+  one the validators and the BM25 build use, since none of those touch torch.
+- **The truncation caveat from D-011 is unchanged and still live.** The GPU makes
+  the embedding step fast; it does not make `all-MiniLM-L6-v2` read more than 256
+  tokens. A fast index built on truncated documents is the same wrong index,
+  arrived at sooner.
+
+### The process failure worth recording
+
+D-011 measured 40 docs/s and wrote it down as a cost. It never asked whether a
+faster path existed — despite the machine having a 16 GB GPU that `nvidia-smi`
+reports without being asked. The measurement was correct; the inference drawn from
+it ("this is the speed") was not.
+
+**A recorded number is not a justified number.** The right response to "this takes
+41 minutes" is to ask what would make it take one, and that question was skipped
+because the first attempt had already succeeded and the result was plausible.
+
+---
+
+## D-022 — The dense index was write-bound, then tokenizer-bound; neither was the GPU
+
+**Date:** 2026-12-01
+**Status:** Active
+**Corrects:** D-021's "60×" figure, which was measured on the wrong input
+
+**Context.** D-021 switched the embedding step to GPU and reported 2,390 docs/s,
+extrapolating to a 0.7-minute build. The build then took over nine minutes and was
+still at 47%. Three successive storage fixes later it was still degrading.
+
+### What was actually going on
+
+**The 2,390 docs/s figure was measured on 10-word repeated filler.** Real
+BrowseComp-Plus documents average **3,315 words** and reach **308,032**.
+
+Three diagnoses were tried in order, and each was wrong for a different reason:
+
+| Attempt | Change | Result |
+|---|---|---|
+| v1 | SQLite, default journal | ~80/s, degrading |
+| v2 | WAL + `synchronous=OFF` | ~130/s, degrading |
+| v3 | No primary key during bulk load | ~130/s, degrading |
+
+The monotonic degradation pointed at a per-row cost. But after moving to a pure
+numpy array — no database at all — throughput *still* degraded from 130/s to 88/s.
+That ruled out storage.
+
+**The real cause was the tokenizer.** `all-MiniLM-L6-v2` has `max_seq_length=256`.
+Feeding it a 308,032-word document means tokenising the whole thing and discarding
+all but 256 tokens. Measured on 1,024 real documents:
+
+| Input | Throughput |
+|---|---|
+| full documents | 127 docs/s |
+| truncated to 1,000 characters first | **851 docs/s** |
+
+**6.7×, for identical embeddings**, because the tokens past 256 were never used.
+
+### Final
+
+```
+109 s for 100,195 documents (923 docs/s)
+dense.npy  154 MB  (100195, 384) float32, L2-normalised
+dense.json docid list + build metadata
+```
+
+Stable through the whole run, no degradation.
+
+### The mistake worth naming
+
+D-021 measured 40 docs/s on CPU and correctly concluded GPU would be faster. It
+then benchmarked the GPU on **synthetic filler** and reported 60×, which was true
+of the filler and false of the corpus. The extrapolation was never checked against a
+real document.
+
+**A benchmark on synthetic input is a benchmark of the synthetic input.** The
+document-length distribution is a property of the dataset, and it was available —
+`BCP_Decode_Report.md` had already recorded the corpus shape — and nobody looked at
+it before extrapolating.
+
+D-021's "60×" is therefore withdrawn. The honest figures are: **CPU ~40 docs/s on
+real documents, GPU ~923 docs/s with pre-truncation, ~5× faster than the original
+CPU build at a third of the wall time** — the bulk of the gain came from truncation,
+not from the GPU.
+
+### Consequence for the index itself
+
+The index is built on the **first 1,000 characters** of each document. Given
+`max_seq_length=256` this is not a loss: the model was always going to read about
+1,000 characters. What D-011 called a "caveat" and deferred is now a concrete,
+recorded property of every vector in the index, and `dense.json` records the
+truncation alongside the model and dimension so a later reader cannot mistake it
+for a full-document embedding.

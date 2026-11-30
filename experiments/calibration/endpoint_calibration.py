@@ -80,23 +80,35 @@ class DenseIndex:
     """Brute-force cosine search over 100,195 x 384 float32 vectors.
 
     ADR-003: at this size an ANN index buys nothing. 100,195 * 384 = 38.5M
-    multiply-adds per query, which numpy does in tens of milliseconds.
+    multiply-adds per query, tens of milliseconds in numpy.
+
+    Storage is a .npy matrix plus a JSON docid list, not SQLite — see D-022 for
+    why. The vectors are already L2-normalised, so a dot product is the cosine.
     """
 
-    def __init__(self, path: str, model_name: str) -> None:
+    def __init__(self, out_dir: str, model_name: str, device: str = "cuda") -> None:
+        import json
+        from pathlib import Path as _P
+
         from sentence_transformers import SentenceTransformer
 
-        self.model = SentenceTransformer(model_name, device="cpu")
-        db = sqlite3.connect(path)
-        rows = db.execute("SELECT docid, vec FROM emb").fetchall()
-        db.close()
-        self.docids = [r[0] for r in rows]
-        self.matrix = np.frombuffer(b"".join(r[1] for r in rows), dtype=np.float32).reshape(
-            len(rows), -1
-        )
+        d = _P(out_dir)
+        try:
+            self.model = SentenceTransformer(model_name, device=device)
+        except Exception:
+            self.model = SentenceTransformer(model_name, device="cpu")
+        self.matrix = np.load(d / "dense.npy")
+        meta = json.loads((d / "dense.json").read_text(encoding="utf-8"))
+        self.docids = meta["docids"]
+        assert len(self.docids) == self.matrix.shape[0], "docid/vector count mismatch"
 
     def search(self, query: str, k: int) -> list[tuple[str, float]]:
-        q = self.model.encode([query], normalize_embeddings=True)[0].astype(np.float32)
+        q = np.asarray(
+            self.model.encode(
+                [query[:1000]], normalize_embeddings=True, show_progress_bar=False
+            )[0],
+            dtype=np.float32,
+        )
         scores = self.matrix @ q
         top = np.argpartition(-scores, min(k, len(scores) - 1))[:k]
         top = top[np.argsort(-scores[top])]
@@ -137,7 +149,7 @@ def summarise(values: list[float]) -> dict:
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--bm25", default="C:/tmp/bcp_index/bm25.sqlite")
-    p.add_argument("--dense", default="C:/tmp/bcp_index/dense.sqlite")
+    p.add_argument("--dense-dir", default="C:/tmp/bcp_index")
     p.add_argument("--dense-model", default="sentence-transformers/all-MiniLM-L6-v2")
     p.add_argument("--query-shard", default="C:/tmp/bcp_probe/data")
     p.add_argument("--limit", type=int, default=None)
@@ -173,7 +185,7 @@ def main(argv: list[str]) -> int:
           f"({len(rows) - len(prepared)} dropped: no gold in corpus)", flush=True)
 
     bm25 = BM25Store(args.bm25)
-    dense = None if args.no_dense else DenseIndex(args.dense, args.dense_model)
+    dense = None if args.no_dense else DenseIndex(args.dense_dir, args.dense_model)
 
     results: dict[str, dict[int, list[float]]] = {"B1": {k: [] for k in KS}}
     if dense:

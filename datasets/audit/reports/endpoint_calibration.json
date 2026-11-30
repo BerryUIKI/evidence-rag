@@ -71,11 +71,63 @@
         "frac_at_1.0": 0.094203,
         "frac_at_0.0": 0.768116
       }
+    },
+    "B3": {
+      "5": {
+        "n": 138,
+        "mean": 0.046981,
+        "median": 0.0,
+        "std": 0.183485,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.028986,
+        "frac_at_0.0": 0.92029
+      },
+      "10": {
+        "n": 138,
+        "mean": 0.077476,
+        "median": 0.0,
+        "std": 0.228274,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.043478,
+        "frac_at_0.0": 0.862319
+      },
+      "20": {
+        "n": 138,
+        "mean": 0.099457,
+        "median": 0.0,
+        "std": 0.253076,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.050725,
+        "frac_at_0.0": 0.826087
+      },
+      "50": {
+        "n": 138,
+        "mean": 0.160447,
+        "median": 0.0,
+        "std": 0.330548,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.108696,
+        "frac_at_0.0": 0.768116
+      },
+      "100": {
+        "n": 138,
+        "mean": 0.221256,
+        "median": 0.0,
+        "std": 0.366389,
+        "min": 0.0,
+        "max": 1.0,
+        "frac_at_1.0": 0.144928,
+        "frac_at_0.0": 0.673913
+      }
     }
   },
   "gate": {
-    "basis": "B1 (dense unavailable)",
-    "value_at_k10": 0.05942,
+    "basis": "B3",
+    "value_at_k10": 0.077476,
     "band": "low",
     "selected_endpoint": "gold_relative_coverage",
     "rule": "<0.60 coverage | 0.60-0.85 budget-to-full-coverage | >0.85 efficiency"

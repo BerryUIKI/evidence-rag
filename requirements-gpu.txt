@@ -1,0 +1,31 @@
+# GPU environment — the dense embedding path only.
+#
+# Why this is separate from requirements.txt: the CUDA build of torch is not on
+# PyPI. PyPI's Windows wheels are CPU-only (0.13 GB); the CUDA builds live on
+# PyTorch's own index. Mixing the two in one venv is possible but a reinstall
+# silently downgrades torch back to CPU, so they are kept apart.
+#
+# Measured on this machine (RTX 4060 Ti, driver 616.92, CUDA 12.6):
+#   40 docs/s CPU  ->  2,390 docs/s GPU   (60x)
+#   100,195-document index: ~41 min  ->  ~0.7 min
+#
+# Install:
+#   python -m venv .venv-gpu
+#   ./.venv-gpu/Scripts/python.exe -m pip install torch==2.14.1 \
+#       --index-url https://download.pytorch.org/whl/cu126
+#   ./.venv-gpu/Scripts/python.exe -m pip install -r requirements-gpu.txt
+#
+# Verify:
+#   ./.venv-gpu/Scripts/python.exe -c "import torch; print(torch.cuda.is_available())"
+#   -> True
+
+# Installed from the PyTorch CUDA index, not from PyPI. Listed here for the
+# record; pip will skip it if already satisfied. See D-021.
+torch==2.14.1+cu126
+
+sentence-transformers==6.3.0
+transformers==5.24.1
+numpy==2.5.5
+
+# Parquet reading for the corpus shards.
+pyarrow==26.0.1

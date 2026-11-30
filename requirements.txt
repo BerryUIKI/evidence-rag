@@ -15,11 +15,36 @@
 #   ./.venv/Scripts/python.exe -c "import torch; print(torch.__version__)"
 #   python schemas/validate.py && python configs/validate.py
 
-# --- retrieval stack (D-011) ---------------------------------------------
-# Measured: 40-43 docs/s on CPU, so a 100,195-document index builds in ~40 min.
-# CAVEAT: all-MiniLM-L6-v2 truncates at 256 tokens. A 300-word document is ~302
-# tokens, so the default model reads about a third of each document. Do not adopt
-# a dense index without deciding this explicitly — see DECISIONS.md D-011.
+# --- retrieval stack (D-011, amended by D-021) ---------------------------
+# The stack runs on two venvs because the embedding step is 60x faster on GPU
+# and the CUDA wheel is not on PyPI.
+#
+#   .venv/      CPU torch 2.15.0 — validators, BM25 index build. Nothing here
+#               needs torch except the dense path.
+#   .venv-gpu/  CUDA torch 2.14.1+cu126 — the dense index build.
+#
+# Both take the same sentence-transformers / transformers versions, so an
+# embedding produced in one is comparable to one produced in the other.
+#
+# Install the GPU torch separately; it is NOT on PyPI (PyPI's Windows wheels are
+# CPU-only at 0.13 GB, which is what D-011 recorded and D-021 corrected):
+#
+#   python -m venv .venv-gpu
+#   ./.venv-gpu/Scripts/python.exe -m pip install -r requirements-gpu.txt
+#
+# Measured on REAL documents (mean 3,315 words, max 308,032 — an earlier 2,390
+# docs/s figure was measured on synthetic filler and withdrawn, see D-022):
+#   CPU, full text            ~40 docs/s    (~41 min)
+#   GPU, full text           ~127 docs/s    (~13 min)
+#   GPU, truncated to 1,000 chars   ~923 docs/s  (~1.8 min)
+#
+# The final number is what the build uses. Most of the gain came from
+# pre-truncating before tokenisation, not from the GPU: the model reads 256
+# tokens and was being handed 300,000-word documents.
+#
+# CAVEAT CARRIED FROM D-011 AND STILL LIVE: all-MiniLM-L6-v2 truncates at 256
+# tokens. A 300-word document is ~302 tokens, so the default model reads about a
+# third of each document. The GPU makes this fast, not correct.
 torch==2.15.0
 sentence-transformers==6.3.0
 transformers==5.24.1
