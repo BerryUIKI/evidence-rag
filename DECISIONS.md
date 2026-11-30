@@ -740,3 +740,66 @@ worth running after any change to ignore rules.
 **Recorded rather than quietly fixed** because the failure mode generalises: a
 too-broad ignore pattern produces no error, no warning, and no failing test. It
 produces a repository that is missing files everyone believes are committed.
+
+---
+
+## D-019 — Docid mapping verified at 100%, and the corpus side is plaintext
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** Gate 2a, the Week 2 K-curve calibration, ADR-003
+
+**Context.** SPEC Gate 2a's second criterion is that decoded identifiers map onto
+the corpus at 100% on a verified sample. `bcp_decode.py` (D-017) had only checked
+uniqueness within a record; the mapping needs the corpus.
+
+**The full corpus was downloaded** — 7 shards, 1.76 GB compressed — and all
+100,195 documents read. Against the 138 query records of one test shard:
+
+| List | Checked | Found | Coverage |
+|---|---|---|---|
+| `gold_docs` | 359 | 359 | 1.000000 |
+| `evidence_docs` | 894 | 894 | 1.000000 |
+| `negative_docs` | 10,624 | 10,624 | 1.000000 |
+
+11,877 of 11,877. Zero missing. 138 of 138 queries have complete gold and complete
+evidence present. No duplicate docids across the seven shards.
+
+**The corpus document count matches SPEC §5.1 exactly: 100,195.**
+
+### Finding — corpus-side docids are plaintext
+
+Only the query-side fields are obfuscated. The corpus's `docid`, `text` and `url`
+need no decoding. This is stated nowhere in the specification or the dataset card.
+
+Three consequences:
+
+1. **The index build needs no decode step** — only query-side decoding, which is
+   one pass over 830 records rather than one over 100,195.
+2. **Gold docid comparison is a plain string comparison** against the corpus, not a
+   decode-then-compare on both sides.
+3. It explains the shape of decoded docids: small integers as strings (`97206`),
+   not the base64-looking tokens seen in the obfuscated fields.
+
+This is recorded because it is a fact about the dataset that changes how the
+retrieval adapter is written, and it was not discoverable from the documentation.
+
+### What this unblocks
+
+Three things were conditional on the mapping being correct, and now are not: the
+Week 2 K-curve calibration, the index build, and the well-definedness of the
+coverage metric itself. A single missing docid would have capped that query's
+coverage below 1.0 in a way no later analysis could repair.
+
+### A corpus manifest is committed
+
+`datasets/audit/reports/bcp_corpus_manifest.json` records the per-file sha256 and
+the dataset revision (`b27b02bc…`). The corpus itself is not committed — 1.76 GB
+and licensed — so the manifest is how a later reader confirms they have the same
+bytes this audit ran against.
+
+### Gate 2a status
+
+Three of four criteria met. The remaining one — the index buildable by someone who
+did not write the steps — is procedural rather than technical. `gate2_evidence.md`
+already records how to handle it honestly in a single-person project.

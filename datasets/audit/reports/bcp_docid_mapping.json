@@ -1,0 +1,37 @@
+{
+  "dataset": "Tevatron/browsecomp-plus",
+  "corpus": "Tevatron/browsecomp-plus-corpus",
+  "corpus_dir": "C:/tmp/bcp_corpus/data",
+  "shard_dir": "C:/tmp/bcp_probe/data",
+  "note": "Corpus-side docids are plaintext; only query-side fields are obfuscated.",
+  "corpus_documents": 100195,
+  "corpus_unique_docids": 100195,
+  "queries_checked": 138,
+  "per_list": {
+    "gold_docs": {
+      "documents_checked": 359,
+      "documents_found": 359,
+      "coverage": 1.0,
+      "missing_count": 0,
+      "missing_samples": []
+    },
+    "evidence_docs": {
+      "documents_checked": 894,
+      "documents_found": 894,
+      "coverage": 1.0,
+      "missing_count": 0,
+      "missing_samples": []
+    },
+    "negative_docs": {
+      "documents_checked": 10624,
+      "documents_found": 10624,
+      "coverage": 1.0,
+      "missing_count": 0,
+      "missing_samples": []
+    }
+  },
+  "queries_with_complete_gold_in_corpus": 138,
+  "queries_with_complete_evidence_in_corpus": 138,
+  "distinct_missing_docids": 0,
+  "most_frequently_missing": []
+}

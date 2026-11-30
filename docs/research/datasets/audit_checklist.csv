@@ -8,7 +8,7 @@ browsecomp_plus,A-06,Storage estimate,bytes from metadata or partial download,no
 browsecomp_plus,B-BCP-01,query field decodes,readable questions on 50-record sample,pass,datasets/audit/reports/bcp_decode.json
 browsecomp_plus,B-BCP-02,answer field decodes,strings answering the decoded queries,pass,datasets/audit/reports/bcp_decode.json
 browsecomp_plus,B-BCP-03,doc fields decode to docids,docid strings recovered for gold/evidence/negative,pass,datasets/audit/reports/bcp_decode.json
-browsecomp_plus,B-BCP-04,Decoded docids map onto corpus,100 percent found on 20 queries,partial: uniqueness verified within list only; corpus mapping needs the 2.78GB download,datasets/audit/reports/bcp_decode.json
+browsecomp_plus,B-BCP-04,Decoded docids map onto corpus,100 percent found on 20 queries,pass: 11877/11877 docids over 138 queries against the full corpus,datasets/audit/reports/bcp_docid_mapping.json
 browsecomp_plus,B-BCP-05,Corpus documents decode,docid text url recoverable on 100-document sample,pass: gold doc text and url verified on 138 records,datasets/audit/reports/bcp_decode.json
 browsecomp_plus,B-BCP-06,Decode re-runnable by a second person,reproduced from written steps,not_run,
 browsecomp_plus,C-01,Gold document count distribution,mean and full distribution recorded,partial: 138 records of one shard; mean 2.60 median 2 max 9,datasets/audit/reports/BCP_Decode_Report.md
@@ -17,7 +17,7 @@ browsecomp_plus,C-04,Missing or malformed records,count and nature recorded,not_
 browsecomp_plus,C-05,Duplicate queries,count recorded,not_run,
 browsecomp_plus,C-06,Test leakage into corpus,gold text absent from question and answer,not_run,
 browsecomp_plus,C-07,Discrete coverage distribution at K=10,full distribution and effective sample size,not_run,
-browsecomp_plus,D-01,Corpus downloaded and checksummed,sha256 recorded,not_run,
+browsecomp_plus,D-01,Corpus downloaded and checksummed,sha256 recorded,pass: 7 shards 1.76GB, 100195 docs, per-file sha256 recorded,datasets/audit/reports/bcp_corpus_manifest.json
 browsecomp_plus,D-02,Index buildable by someone who did not write the steps,independent reproduction,not_run,
 browsecomp_plus,D-04,Build time and disk measured,figures recorded,not_run,
 musique,A-01,Official download reachable from registry URL,HTTP 200 and file list,not_run,
