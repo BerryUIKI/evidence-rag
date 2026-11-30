@@ -1034,3 +1034,69 @@ The index is built on the **first 1,000 characters** of each document. Given
 recorded property of every vector in the index, and `dense.json` records the
 truncation alongside the model and dimension so a later reader cannot mistake it
 for a full-document embedding.
+
+---
+
+## D-023 — Endpoint selected: `gold_relative_coverage`, low band, on all 830 queries
+
+**Date:** 2026-12-01
+**Status:** **Active — this closes the Week 2 endpoint decision gate**
+**Affects:** `evaluation_protocol.md` §2.1, `hypotheses.md`, `mde_protocol.md`
+
+**Result.** B3 gold recall at K = 10 is **0.0703** on the full 830-query benchmark.
+
+| Band | Range | Selected |
+|---|---|---|
+| **low** | < 0.60 | ✅ 0.0703 |
+| middle | 0.60 – 0.85 | |
+| high | > 0.85 | |
+
+**Primary endpoint for Phase 1: `gold_relative_coverage`.**
+
+### The measurements
+
+| K | B1 (BM25) | B3 (hybrid) |
+|---|---|---|
+| 5 | 0.0489 | 0.0450 |
+| 10 | 0.0596 | 0.0703 |
+| 20 | 0.0760 | 0.0964 |
+| 50 | 0.1093 | 0.1520 |
+| 100 | 0.1386 | 0.2135 |
+
+Two things worth stating rather than leaving in the table:
+
+**Hybrid is only 1.18× BM25 at K=10.** It reaches 1.54× by K=100. The dense arm
+earns its place, but the margin at the operating point is narrow. A calibration
+that reported only K=100 would have overstated the retriever's quality.
+
+**Nothing saturates.** At K=100 — the deepest point measured — 79% of gold
+documents remain unretrieved. The endpoint has room everywhere in its range, which
+is the reassuring reading and the one the low band licenses.
+
+### Gold distribution
+
+Mean **2.90** gold documents per query, median 2, and **32.5%** of queries with
+exactly one. The mean matches SPEC §5.1 exactly, which independently confirms that
+the decode and gold extraction are correct end to end.
+
+The single-gold third is why the gate has a middle band: on those queries coverage
+is binary. The low band being selected means the endpoint is not asked to
+discriminate on a metric that is 0-or-1 for a third of the data.
+
+### What is now fixed
+
+- The primary metric, and its definition in `evaluation_protocol.md` §2.1.
+- The variance the MDE analysis will use (`mde_protocol.md` step 2).
+- The paired quantity in `evaluation_protocol.md` §5.
+
+Per `endpoint_decision_gate.md`, changing the endpoint from here requires a
+DECISIONS entry stating which earlier results it invalidates. There are no earlier
+results yet, which is the point of deciding it now.
+
+### Caveats carried
+
+1. **B3 here is fused but not reranked.** The config specifies a cross-encoder
+   reranker. Reranking can only raise recall, and would need an **eightfold**
+   improvement to cross the 0.60 boundary. Not measured; stated.
+2. The dense index reads the first 1,000 characters of each document (D-022).
+3. One embedding model, no sensitivity analysis.
