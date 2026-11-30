@@ -539,3 +539,49 @@ any of them alone:
 
 No neighbour has all four. That statement needs no claim about novelty — it is a
 description of the matrix as it stands.
+
+---
+
+## D-015 — GraphRAG resolves the "structured representation" ambiguity as a false overlap
+
+**Date:** 2026-11-30
+**Status:** Active
+**Affects:** `contribution_boundary.md` §2.5, `research_gap_matrix.md`, Gate 1
+
+**Context.** SPEC §6's related-work table gives GraphRAG the relevance phrase
+"structured evidence representation" — the only phrase in that table that could
+plausibly describe ESAR. That made it the related-work entry most likely to be
+mistaken for a prior version of the same idea, and the boundary document had been
+asserting the difference without a source.
+
+GraphRAG was read in full (arXiv 2404.16130v2).
+
+**Finding: the overlap is lexical, not mechanistic.**
+
+GraphRAG builds a corpus-level entity/relation/claim graph **offline**, partitions
+it with hierarchical Leiden community detection, pre-generates a summary per
+community, and answers a query by map-reducing those summaries (§3.1). Nothing is
+conditioned on the query until that final step; nothing accumulates during a task.
+
+ESAR's state represents the **search** — what has been established, what has not,
+what budget remains. GraphRAG's graph represents the **corpus** — what the
+documents contain. Different objects, built at different times, used for different
+decisions.
+
+**And they target different tasks by design.** GraphRAG's question-generation
+algorithm requires questions that "require understanding of the entire corpus" and
+that "**do not require retrieval of specific low-level facts**" (§3.2, Algorithm
+1). It is built for global sensemaking and explicitly not for the fact-seeking
+questions BrowseComp-Plus and MuSiQue contain.
+
+**Consequence.** `contribution_boundary.md` §2.5 changed from an assertion
+("structured representation is not the contribution") to a table plus a citation.
+The matrix's GraphRAG row is mostly `n/a` rather than `no`, because GraphRAG does
+not make per-query retrieval decisions — recording `no` would imply it tried and
+failed at something it never attempted.
+
+**Gate 1 status.** With GraphRAG read, all four works SPEC §6.1 identifies as
+decisive for the boundary have been read in full: TACER, IRCoT, Self-RAG,
+GraphRAG. The evidence is collected in `docs/research/literature/gate1_evidence.md`
+and is ready for review. Gate 1 is not declared passed here — that is a review
+decision.

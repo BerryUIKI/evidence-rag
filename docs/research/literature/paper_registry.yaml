@@ -58,8 +58,10 @@ papers:
     venue: Microsoft Research (publication)
     year: 2024
     url: https://www.microsoft.com/en-us/research/publication/from-local-to-global-a-graph-rag-approach-to-query-focused-summarization/
+    arxiv: "2404.16130"
     access_status: open
-    review_status: unread
+    review_status: reviewed
+    read: full text (arXiv v2), 2026-11-30
     notes_path: docs/research/literature/notes/graphrag.md
     relevance: "Entity and relationship graph retrieval; structured evidence representation."
     cited_by_spec: "§6 table"

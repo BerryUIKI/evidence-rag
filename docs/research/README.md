@@ -15,25 +15,27 @@ paths used here. Without an index, "is Week 1 done?" is answered by memory.
 
 | SPEC name | Path | Status |
 |---|---|---|
-| `Literature_Review_v1.md` | [literature/literature_review.md](literature/literature_review.md) | `partial` — structure and argument complete, but nearly every paper is unread |
-| `Research_Gap_Matrix.md` | [literature/research_gap_matrix.md](literature/research_gap_matrix.md) | `partial` — **3 of 8 rows filled in full** (TACER, IRCoT, Self-RAG), 4 `unread`, 1 `unknown` by decision |
-| `Paper_Reading_Notes/` | [literature/notes/](literature/notes/) | `partial` — 8 notes; **TACER, IRCoT and Self-RAG read in full** (2026-11-30), AgenticRAGTracer and BrowseComp-Plus from abstract; 1 closed-access (SC-RAG); 2 skeletons |
+| `Literature_Review_v1.md` | [literature/literature_review.md](literature/literature_review.md) | `partial` — the four decisive works have been read, but the review has not yet been rewritten to reflect what they say |
+| `Research_Gap_Matrix.md` | [literature/research_gap_matrix.md](literature/research_gap_matrix.md) | `partial` — **4 of 6 neighbour rows filled in full** (TACER, IRCoT, Self-RAG, GraphRAG); RAPTOR `unread`, SC-RAG `unknown` by decision |
+| `Paper_Reading_Notes/` | [literature/notes/](literature/notes/) | `partial` — 8 notes; **TACER, IRCoT, Self-RAG and GraphRAG read in full** (2026-11-30), AgenticRAGTracer and BrowseComp-Plus from abstract; 1 closed-access (SC-RAG); 1 skeleton (RAPTOR) |
 | — | [literature/paper_registry.yaml](literature/paper_registry.yaml) | `done` — 9 entries with access and review status |
 | — | [literature/paper_review_template.md](literature/paper_review_template.md) | `done` |
+| — | [literature/gate1_evidence.md](literature/gate1_evidence.md) | `done` — the four Gate 1 criteria mapped to where each is satisfied |
 
-**TACER, IRCoT and Self-RAG are done** (2026-11-30). Three boundary questions
-answered; the contribution boundary rewritten twice. Together the three rows show
-the contribution's shape: no neighbour both accumulates state across rounds and
-stops on an evidence signal. See `DECISIONS.md` D-012, D-013, D-014.
+**TACER, IRCoT, Self-RAG and GraphRAG are done** (2026-11-30) — every work SPEC
+§6.1 names as decisive for the boundary. The literature half of Gate 1 is ready
+for review: see [literature/gate1_evidence.md](literature/gate1_evidence.md).
 
-Reading Self-RAG also settled a baseline question the spec had only flagged:
-**B6 cannot be run fairly here** (needs 4×A100 fine-tuning and reflection-token
-probabilities a black-box API does not expose), and is dropped rather than
-approximated under its ID. See D-014.
+Four rows filled, and together they show the contribution's shape: **no neighbour
+both accumulates task state across rounds and stops on an evidence signal.** See
+`DECISIONS.md` D-012 … D-015.
 
-**What is left in Week 1:** GraphRAG (settles the "structured representation"
-ambiguity — the last row bearing on the contribution boundary), RAPTOR (lowest
-priority, no Phase 1 consumer). The scaffolding is finished; the reading is not.
+Two findings changed the plan rather than the boundary: **B6 cannot be run fairly
+here** and is dropped (D-014), and **the primary endpoint has a published
+precedent** in IRCoT (D-013).
+
+**What is left in Week 1:** RAPTOR only — lowest priority, a local retrieval
+comparison with no Phase 1 consumer. It cannot change the boundary.
 
 ## Week 2 — Dataset audit
 

@@ -41,7 +41,7 @@ it. Self-RAG is the first row to need the value.
 |---|---|---|---|---|---|---|
 | **RAPTOR** | unread | unread | unread | unread | unread | unread |
 | **Self-RAG** | `no` — reflection tokens are per-segment, per-passage judgements; nothing accumulates across steps | `partial` — `IsSup` judges whether the current segment is supported by the current passage; **local, not task-global** | `no` — decides **whether** to retrieve, not **what** to retrieve | `n/a` — no multi-round retrieval, so there is no stopping question to answer | **post-retrieval** (inside generation) | `no` — a decoding threshold and critique weights, not a call or token cap |
-| **GraphRAG** | unread | unread | unread | unread | unread | unread |
+| **GraphRAG** | `partial` — a corpus-level entity/relation/claim graph built offline; **not about the search** | `n/a` — no notion of what an investigation lacks; the graph is corpus content, not task state | `n/a` — no retrieval loop at query time; map-reduce over pre-computed community summaries | `n/a` | **n/a** — no per-query retrieval decision exists | `no` |
 | **IRCoT** | `partial` — a CoT text chain plus an unordered bag of ≤15 paragraphs; nothing structured, nothing queryable | `no` — no notion of what is missing, only of what has been said | `partial` — the next query is **the last CoT sentence**, a fixed mapping from content to action with no selection among actions | `no` — stops on the string `"answer is"` or at 8 steps; neither signal concerns evidence | **pre-retrieval**, but content-driven rather than policy-driven | `partial` — fixed caps (K per step, 8 steps, 15 paragraphs) for every query; nothing adaptive |
 | **TACER** | `partial` — a lexical query-coverage signal over the retrieved candidates; nothing persists beyond the candidate list | `partial` — detects *insufficiency* of query coverage; **cannot detect evidence that retrieval never found** | `no` — one retrieval; all methods share the same top-10 candidate list (§3.1) | `partial` — one fallback on weak-answer signals, not retrieval termination | **post-retrieval** | `yes` — provider-reported tokens, both passes counted |
 | **SC-RAG** | `unknown` | `unknown` | `unknown` | `unknown` | `unknown` | `unknown` |
@@ -143,6 +143,32 @@ is ESAR's premise too. It is a different answer to the same question, and the
 contrast is useful in related work even though the comparison as a baseline is not
 fair.
 
+### GraphRAG — read in full (2026-11-30)
+
+Details in `notes/graphrag.md`. **This row is mostly `n/a`, and that is the finding.**
+
+GraphRAG builds a corpus-level entity/relationship/claim graph offline, partitions
+it with hierarchical Leiden community detection, pre-generates a summary per
+community, and answers a query by map-reducing those summaries (§3.1). Nothing is
+conditioned on the query until the map-reduce step, and nothing accumulates during
+a task.
+
+It scores `n/a` on most columns because **it does not make per-query retrieval
+decisions at all** — the columns ask questions about a search process that
+GraphRAG does not have. Recording `no` would imply it tried and failed; `n/a` is
+the accurate value.
+
+**The decisive text is GraphRAG's own task definition.** Its question-generation
+algorithm requires questions that "require understanding of the entire corpus" and
+that "**do not require retrieval of specific low-level facts**" (§3.2, Algorithm
+1). GraphRAG is built for global sensemaking and explicitly not for fact-seeking
+questions — which is what BrowseComp-Plus and MuSiQue contain and what every
+condition in this project is asked to answer.
+
+So the two systems are not competing for the same task, and the §6 table's phrase
+"structured evidence representation" is a **false overlap**: GraphRAG's structure
+represents the corpus, ESAR's represents the search.
+
 ### The one baseline that cannot be run
 
 Reading Self-RAG in full settles a question SPEC §7 had only flagged. B6 requires
@@ -186,24 +212,30 @@ can claim, and the claim is the thing that has to be written last.
 
 ## Matrix status
 
-**3 of 8 rows filled in full** — TACER, IRCoT, Self-RAG, all read end to end on
-2026-11-30. 4 are `unread`; 1 (SC-RAG) is `unknown` by decision.
+**4 of the 6 neighbour rows are filled in full** — TACER, IRCoT, Self-RAG,
+GraphRAG, all read end to end on 2026-11-30. RAPTOR remains `unread`; SC-RAG is
+`unknown` by decision.
 
-The three completed rows now cover the space well:
+*(The matrix has 7 rows: 6 neighbours plus the ESAR target. Earlier status lines in
+this file said "of 8", which was a miscount — AgenticRAGTracer and BrowseComp-Plus
+are benchmarks, not methods, and do not belong in a method matrix.)*
+
+**Every work SPEC §6.1 names as decisive for the contribution boundary has now
+been read.** The four completed rows:
 
 | Neighbour | Retrieval rounds | Introduces evidence | Accumulates state | Stops on a signal |
 |---|---|---|---|---|
 | TACER | 0 (post-retrieval) | no | no | n/a |
 | IRCoT | up to 8 | yes | text chain only | no (fluency) |
 | Self-RAG | n/a (conditional, single-pass) | yes, once | no | n/a |
+| GraphRAG | n/a (offline index) | no | no (corpus graph, not task state) | n/a |
 | **ESAR** | multi | yes | **yes** | **yes** |
 
-No neighbour has all four. That is the shape of the contribution, stated in the
-terms the matrix columns already use.
+No neighbour has both of the last two. That is the shape of the contribution,
+stated in the terms the matrix columns already use.
 
-Next: **GraphRAG** (settles the "structured representation" ambiguity — the last
-row that bears on the contribution boundary). RAPTOR stays lowest: it is a local
-retrieval comparison with no Phase 1 consumer.
+Remaining: **RAPTOR** — lowest priority, a local retrieval comparison with no
+Phase 1 consumer. It cannot change the boundary.
 
 ## Reading order
 

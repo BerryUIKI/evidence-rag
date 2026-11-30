@@ -216,16 +216,43 @@ That is a reason to be careful citing its numbers, not a reason to run it.
 
 ### 2.5 GraphRAG — "structured representation" is not the contribution
 
-Graph-structured retrieval representation already exists. SPEC §6.1 permits
-structured Evidence State as a design choice for exactly this reason.
+**GraphRAG has been read in full** (2026-11-30; `notes/graphrag.md`).
 
-The claim that remains available is not "we use a structure" but:
+GraphRAG builds a corpus-level entity/relation/claim graph **offline**, partitions
+it with hierarchical Leiden community detection, pre-generates a summary per
+community, and answers a query by map-reducing those summaries (§3.1). Nothing is
+conditioned on the query until the map-reduce step, and nothing accumulates during
+a task.
 
-> a structure over the **search** — what has been established and what has not —
-> rather than over the **corpus** — what the documents contain.
+**The structures are different objects:**
 
-That distinction is plausible and unverified. `notes/graphrag.md` records what
-would confirm or falsify it.
+| | GraphRAG | ESAR |
+|---|---|---|
+| Represents | Corpus content: entities, relations, claims | Search state: subquestions, gaps, contradictions, budget |
+| Built | Offline, before any query | During the task, per query |
+| Conditioned on the question | No | Yes |
+| Changes during the task | No | Yes |
+
+**And they target different tasks, by GraphRAG's own design.** Its
+question-generation algorithm requires questions that "require understanding of
+the entire corpus" and that "**do not require retrieval of specific low-level
+facts**" (§3.2, Algorithm 1). GraphRAG is built for global sensemaking; it is
+explicitly not built for the fact-seeking questions BrowseComp-Plus and MuSiQue
+contain.
+
+**Why this section exists.** SPEC §6.1 permits "explicit structured Evidence
+State" as a design choice but forbids claiming it as a contribution, and GraphRAG
+was the concrete reason: "we use a structure" is not a novelty claim when graph
+structure over a corpus already exists. That reason now has a citation and a
+precise form — the overlap was lexical, not mechanistic. The §6 related-work
+table's phrase "structured evidence representation" for GraphRAG's relevance
+column was a false overlap.
+
+**The one genuine adjacency:** GraphRAG's entity/relation/**claim** extraction
+produces something that could support a claim-level evidence record. It does not
+use it that way — extracted claims become community summaries, not an evidence
+ledger — but the extraction step is closer to ESAR's `supported_claims` than
+anything else in the matrix.
 
 ---
 
