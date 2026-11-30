@@ -1,0 +1,120 @@
+{
+  "dataset": "dgslibisey/MuSiQue (musique_ans_v1.0)",
+  "note": "MuSiQue-Ans only. The contrast/unanswerable questions live in MuSiQue-Full, which is a different distribution; see B-MQ-04.",
+  "dev": {
+    "records_checked": 2417,
+    "checks": {
+      "B-MQ-01": {
+        "name": "decompositions parse",
+        "pass": 2417,
+        "fail": 0,
+        "failures": []
+      },
+      "B-MQ-02": {
+        "name": "hop count derivable and consistent",
+        "pass": 2417,
+        "fail": 0,
+        "failures": []
+      },
+      "B-MQ-03": {
+        "name": "support indices resolve to paragraphs",
+        "pass": 2417,
+        "fail": 0,
+        "failures": []
+      },
+      "B-MQ-04": {
+        "name": "answerable flag present and parseable",
+        "pass": 2417,
+        "fail": 0,
+        "failures": []
+      }
+    },
+    "hop_distribution": {
+      "2": 1252,
+      "3": 760,
+      "4": 405
+    },
+    "hop_distribution_from_id": {
+      "2": 1252,
+      "3": 760,
+      "4": 405
+    },
+    "distinct_support_paragraphs_per_query": {
+      "n": 2417,
+      "mean": 2.65,
+      "median": 2,
+      "min": 2,
+      "max": 4
+    },
+    "paragraphs_per_query": {
+      "n": 2417,
+      "mean": 19.99,
+      "median": 20,
+      "min": 17,
+      "max": 20
+    },
+    "unanswerable_count": 0,
+    "hop_references_total": 1476,
+    "hop_references_resolving": 1476,
+    "queries_with_duplicate_support_idx": 0,
+    "queries_with_answer_leaked_in_question": 1
+  },
+  "train": {
+    "records_checked": 19938,
+    "checks": {
+      "B-MQ-01": {
+        "name": "decompositions parse",
+        "pass": 19938,
+        "fail": 0,
+        "failures": []
+      },
+      "B-MQ-02": {
+        "name": "hop count derivable and consistent",
+        "pass": 19938,
+        "fail": 0,
+        "failures": []
+      },
+      "B-MQ-03": {
+        "name": "support indices resolve to paragraphs",
+        "pass": 19938,
+        "fail": 0,
+        "failures": []
+      },
+      "B-MQ-04": {
+        "name": "answerable flag present and parseable",
+        "pass": 19938,
+        "fail": 0,
+        "failures": []
+      }
+    },
+    "hop_distribution": {
+      "2": 14376,
+      "3": 4387,
+      "4": 1175
+    },
+    "hop_distribution_from_id": {
+      "2": 14376,
+      "3": 4387,
+      "4": 1175
+    },
+    "distinct_support_paragraphs_per_query": {
+      "n": 19938,
+      "mean": 2.338,
+      "median": 2,
+      "min": 2,
+      "max": 4
+    },
+    "paragraphs_per_query": {
+      "n": 19938,
+      "mean": 19.998,
+      "median": 20,
+      "min": 16,
+      "max": 20
+    },
+    "unanswerable_count": 0,
+    "hop_references_total": 11205,
+    "hop_references_resolving": 11205,
+    "queries_with_duplicate_support_idx": 0,
+    "queries_with_answer_leaked_in_question": 7
+  }
+}

@@ -1289,3 +1289,88 @@ Two things are now known that were not:
 
 Nothing else in Phase 1 is blocked on this. Week 1's remaining item is RAPTOR,
 Week 2's remaining items need no model, and MuSiQue's audit is untouched.
+
+---
+
+## D-026 — MuSiQue audit: clean data, but it is a reading task, not an open-domain corpus
+
+**Date:** 2026-12-01
+**Status:** Active
+**Affects:** Gate 2b, `evaluation_protocol.md` §4.2, the two-benchmark design
+
+**Context.** Gate 2b requires MuSiQue to be reproducible with usable
+evidence-level annotations. Both splits were downloaded and audited in full —
+2,417 dev and 19,938 train records.
+
+**All four structural checks pass on every record.** Decompositions parse, hop
+counts agree across two independent encodings (the id prefix and the
+decomposition length), every supporting index resolves, every hop reference points
+at an earlier step.
+
+### The finding that matters more than the pass
+
+**MuSiQue-Ans ships as a 20-paragraph reading task, not an open-domain corpus.**
+Each record carries its own list of ~20 paragraphs, and the gold is 2.65 of them
+on average — the `paragraph_support_idx` values from the decomposition.
+
+That is a different object from BrowseComp-Plus's gold, which is 2.9 documents
+from a shared 100,195-document corpus, and the difference is not cosmetic:
+
+- In BCP, retrieval searches the corpus. In MuSiQue-Ans, the 20 paragraphs *are*
+  the retrieval set.
+- Paragraphs have no stable identity beyond their index within a question. Two
+  questions can cite the same Wikipedia article at different indices.
+- Coverage over a 2.65-paragraph gold set in a 20-item pool is not comparable to
+  coverage over 2.9 documents in a 100,195-item pool.
+
+**So MuSiQue cannot be used as an open-domain retrieval benchmark without
+assembling a corpus and mapping paragraphs into it.** That is real work the
+dataset does not do, and it changes what the second benchmark measures.
+
+SPEC §4.3 already forbids pooling across environments. This gives that
+prohibition a concrete second case.
+
+### Hop distribution — and which split to use
+
+| Split | 2-hop | 3-hop | 4-hop |
+|---|---|---|---|
+| dev | 1,252 (51.8%) | 760 (31.4%) | 405 (16.8%) |
+| train | 14,376 (72.1%) | 4,387 (22.0%) | 1,175 (5.9%) |
+
+**Dev has nearly three times the 4-hop share.** `evaluation_protocol.md` §4.2
+requires hop-stratified reporting, and MuSiQue's whole value here is the hop
+dependency, so **stratified analysis should run on dev.** Pooling the splits would
+average away exactly the property the benchmark was chosen for.
+
+### Gate 2b cannot pass as written
+
+| Criterion | Status |
+|---|---|
+| Decompositions parse, with a stated validation rate | **Met — 22,355/22,355** |
+| 2/3/4-hop distribution reported | **Met** |
+| Unanswerable contrast questions excluded from answer-EM | **Not met** |
+| Index buildable | **Not applicable** — there is no corpus |
+
+The third criterion assumes a property of MuSiQue that **MuSiQue-Ans does not
+have**: all 22,355 records are `answerable: true`. The contrast questions live in
+MuSiQue-Full, a different distribution which was not downloaded. The audit's
+B-MQ-04 "passes" only in the sense that the flag parses; it verifies nothing about
+unanswerable questions because there are none.
+
+That is an audit failure of the criterion, not of the dataset. Either MuSiQue-Full
+is audited or Gate 2b's third criterion is restated — and restating a gate is a
+spec change requiring more than an audit.
+
+### Two check bugs, both found by the data
+
+**The id-prefix regex was wrong.** First run reported every dev record as 2-hop
+while the decompositions said otherwise. The prefixes are `2hop`, `3hop1`,
+`3hop2`, `4hop1`, `4hop2`, `4hop3`, and the regex only matched the bare `2hop`
+form. After the fix the two encodings agree exactly — a real consistency result,
+because they are independent.
+
+**"#9 Dream" is a song title.** Two train records cite a Lennon song beginning
+`#9`; a regex counting `#(\d+)` read it as a reference to a ninth step in a 2-hop
+question. Requiring an operator after the reference removes both.
+
+Neither changed a verdict. Both would have put a wrong number in a report.

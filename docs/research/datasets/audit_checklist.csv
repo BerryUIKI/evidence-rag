@@ -26,15 +26,15 @@ musique,A-03,Licence identified,SPDX id or exact name recorded,not_run,docs/rese
 musique,A-04,Redistribution rights determined,explicit answer for corpus and for derived artefacts,not_run,
 musique,A-05,Splits named,train/dev/test identified or absence stated,not_run,
 musique,A-06,Storage estimate,bytes from metadata or partial download,not_run,
-musique,B-MQ-01,Supporting-fact decompositions parse,every question decomposition parses,not_run,
-musique,B-MQ-02,Hop count derivable,derived count matches hop_count where both exist,not_run,
-musique,B-MQ-03,Paragraphs map to a corpus,answer paragraphs retrievable from a defined index,not_run,
-musique,B-MQ-04,Contrast questions identifiable,unanswerable questions distinguishable,not_run,
-musique,B-MQ-05,Gold evidence unit stated,whether gold is paragraphs and whether that fits a coverage metric,not_run,
-musique,C-03,Hop distribution,counts for 2 3 and 4 hop,not_run,
-musique,C-04,Missing or malformed records,count and nature recorded,not_run,
-musique,C-05,Duplicate queries,count recorded,not_run,
-musique,C-06,Test leakage into corpus,gold text absent from question and answer,not_run,
+musique,B-MQ-01,Supporting-fact decompositions parse,every question decomposition parses,pass: 22355/22355 both splits,datasets/audit/reports/musique_audit.json
+musique,B-MQ-02,Hop count derivable,derived count matches hop_count where both exist,pass: id prefix and decomposition agree on all records,datasets/audit/reports/musique_audit.json
+musique,B-MQ-03,Paragraphs map to a corpus,answer paragraphs retrievable from a defined index,partial: support indices resolve within the per-question list; no corpus exists to map onto,datasets/audit/reports/musique_audit.json
+musique,B-MQ-04,Contrast questions identifiable,unanswerable questions distinguishable,not met: MuSiQue-Ans has zero unanswerable records; contrast questions live in MuSiQue-Full which was not downloaded,datasets/audit/reports/musique_audit.json
+musique,B-MQ-05,Gold evidence unit stated,whether gold is paragraphs and whether that fits a coverage metric,pass with caveat: gold is the supporting paragraph indices; supports equal hop count exactly, but the 20-paragraph list is a reading task not an open-domain corpus,datasets/audit/reports/MuSiQue_Audit_Report.md
+musique,C-03,Hop distribution,counts for 2 3 and 4 hop,pass: dev 1252/760/405 train 14376/4387/1175,datasets/audit/reports/musique_audit.json
+musique,C-04,Missing or malformed records,count and nature recorded,pass: zero parse failures across 22355 records,datasets/audit/reports/musique_audit.json
+musique,C-05,Duplicate queries,count recorded,not_run: not checked
+musique,C-06,Test leakage into corpus,gold text absent from question and answer,pass with note: answer appears verbatim in question for 1 dev and 7 train records (0.04 percent),datasets/audit/reports/musique_audit.json
 musique,C-07,Discrete coverage distribution at K=10,full distribution and effective sample size,not_run,
 musique,D-03,Index buildable,independent reproduction,not_run,
 musique,D-04,Build time and disk measured,figures recorded,not_run,
