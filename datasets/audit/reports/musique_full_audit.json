@@ -1,0 +1,65 @@
+{
+  "dataset": "MuSiQue-Full v1.0 (official archive, CC BY 4.0)",
+  "source": "https://github.com/StonyBrookNLP/musique -> download_data.sh",
+  "note": "MuSiQue-Full contains each question twice: answerable and its contrast counterpart, with identical question text and answer string. See the module docstring for why that makes the answerable exclusion load-bearing.",
+  "dev": {
+    "records": 4834,
+    "labelled": true,
+    "distinct_ids": 2417,
+    "answerable_true": 2417,
+    "answerable_false": 2417,
+    "ids_appearing_twice": 2417,
+    "ids_not_appearing_twice": 0,
+    "pairs_with_exactly_one_answerable": 2417,
+    "pairs_identical_question_text": 2417,
+    "pairs_identical_answer_string": 2417,
+    "pairs_identical_decomposition": 0,
+    "pairs_with_parseable_decompositions": 2417,
+    "decomposition_failures": [],
+    "hop_distribution_answerable": {
+      "2": 1252,
+      "3": 760,
+      "4": 405
+    },
+    "hop_distribution_unanswerable": {
+      "2": 1252,
+      "3": 760,
+      "4": 405
+    }
+  },
+  "train": {
+    "records": 39876,
+    "labelled": true,
+    "distinct_ids": 19938,
+    "answerable_true": 19938,
+    "answerable_false": 19938,
+    "ids_appearing_twice": 19938,
+    "ids_not_appearing_twice": 0,
+    "pairs_with_exactly_one_answerable": 19938,
+    "pairs_identical_question_text": 19938,
+    "pairs_identical_answer_string": 19938,
+    "pairs_identical_decomposition": 0,
+    "pairs_with_parseable_decompositions": 19938,
+    "decomposition_failures": [],
+    "hop_distribution_answerable": {
+      "2": 14376,
+      "3": 4387,
+      "4": 1175
+    },
+    "hop_distribution_unanswerable": {
+      "2": 14376,
+      "3": 4387,
+      "4": 1175
+    }
+  },
+  "test": {
+    "records": 4918,
+    "labelled": false,
+    "fields": [
+      "id",
+      "paragraphs",
+      "question"
+    ],
+    "note": "no answerable/answer/decomposition labels; evaluation-only fields are absent from this split"
+  }
+}

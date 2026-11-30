@@ -1374,3 +1374,141 @@ because they are independent.
 question. Requiring an operator after the reference removes both.
 
 Neither changed a verdict. Both would have put a wrong number in a report.
+
+---
+
+## D-027 — MuSiQue-Full audited: contrast questions are paired, and the test split has no labels
+
+**Date:** 2026-12-01
+**Status:** Active
+**Affects:** Gate 2b (now passing as a data question), `evaluation_protocol.md`, the choice of split
+
+**Context.** D-026 established that Gate 2b's third criterion — unanswerable
+contrast questions identifiable and excludable — could not be checked because
+MuSiQue-Ans contains none. The full official archive was downloaded (272 MB,
+Google Drive, from `StonyBrookNLP/musique`) and both labelled splits audited.
+
+### The structure, measured
+
+Every Full id appears **twice**: once `answerable: true`, once `false`, with:
+
+| | dev | train |
+|---|---|---|
+| pairs | 2,417 | 19,938 |
+| identical question text | 2,417 | 19,938 |
+| identical answer string | 2,417 | 19,938 |
+| identical decomposition | **0** | **0** |
+
+**A contrast question is not a question with no known answer.** It is a question
+whose evidence has been withheld from the supplied paragraph list, while the answer
+field still names what the answer would be. The pair differs only in which
+paragraphs support it.
+
+**That makes the exclusion load-bearing.** An answer-EM metric ignoring
+`answerable` would score a correctly-declined question as *wrong*, because the
+reference answer sits in the record. A system that reliably abstains would be
+penalised on half the benchmark. This is not a scoring detail; it is the difference
+between measuring abstention and punishing it.
+
+The hop distributions of the answerable and unanswerable halves are identical at
+every level (dev 1252/760/405 both), which is what a paired contrast requires and
+which makes the contrast half a free stratified control.
+
+### The test split is unlabelled
+
+`musique_full_v1.0_test.jsonl` (4,918 records) carries **only** `id`, `paragraphs`,
+`question`. No answer, no decomposition, no `answerable`. `musique_ans_v1.0_test`
+is the same.
+
+**MuSiQue's test split cannot support any evaluation this project does.** Answer EM
+needs answers; the exclusion needs the flag; hop stratification needs the
+decomposition. **Phase 1 must evaluate on dev** — 2,417 labelled records, not the
+~5,000 the file sizes suggest.
+
+### Licence corrected
+
+The repository's `LICENSE` is **CC BY 4.0**, not the "likely MIT or CC" recorded in
+`license_matrix.md`. That is permissive-with-attribution, **not share-alike**, so
+the derived-artefact problem that applies to HotpotQA does not apply here. The
+paragraphs are Wikipedia text under its own terms; since the corpus is not
+redistributed, attribution suffices.
+
+### The split decision
+
+`evaluation_protocol.md` §4.2 requires hop-stratified reporting. Dev has 16.8%
+4-hop against train's 5.9% — **nearly three times the share**, and hop dependency
+is the entire reason MuSiQue was chosen. Stratified analysis runs on **dev**.
+
+That also resolves a conflict D-026 raised: dev is both the more useful mixture and
+the only labelled split, so there is no trade-off between them.
+
+---
+
+## D-028 — MuSiQue will be used open-domain, over a constructed corpus
+
+**Date:** 2026-12-01
+**Status:** Active — **decision taken, corpus not yet built**
+**Affects:** the two-benchmark design, `evaluation_protocol.md` §4, Week 5 pilot scope
+
+**Context.** MuSiQue-Ans ships as a 20-paragraph reading task: every record carries
+its own paragraph list and the gold is 2.65 of them. That is a different object
+from BrowseComp-Plus's gold, which is 2.9 documents from a shared 100,195-document
+corpus. Two options, both measured before choosing.
+
+### The measurement
+
+| Measure | Value |
+|---|---|
+| paragraph slots in Ans dev | 48,315 |
+| **distinct paragraphs after dedup** | **21,100** |
+| dedup ratio | 2.29× |
+| extrapolated to all splits | **~105,500 paragraphs** |
+
+### Decision: open-domain
+
+**1. It is the only version comparable to BrowseComp-Plus.** A reading-comprehension
+MuSiQue measures recall over 20 items; BCP measures recall over 100,195. Reporting
+them side by side would invite exactly the comparison SPEC §4.3 forbids. The
+project's design assumes a shared controller with separate adapters over *similar*
+tasks, not over two different tasks.
+
+**2. The reading-comprehension version has no headroom.** With 18 distractors and
+2.65 gold paragraphs, a strong retriever that returns the whole 20-item pool gets
+full recall trivially. The K-curve calibration would saturate on the first
+measurement. BCP only had usable headroom because its corpus is large; a 20-item
+pool has none.
+
+**3. The build is one day and fixes a subtler defect.** Dedup by `(title, text)`,
+write ~105K rows, reuse `BM25Store`. Without dedup, the same paragraph carries a
+different index in every question that cites it, so "retrieve this paragraph" has
+multiple valid answers and coverage is ambiguous.
+
+### What it costs
+
+The hop structure becomes partly indirect. In the reading version, a hop's missing
+evidence is missing *from the supplied list* and the decomposition names which
+paragraph it would have been. Open-domain, the evidence is missing because
+retrieval failed — which is the real question, but it means
+`paragraph_support_idx` must be mapped to global corpus ids before any hop-level
+analysis.
+
+That mapping is mechanical: `musique_audit.py` already confirms every index
+resolves (22,355/22,355) and the dedup key is exact. It is a build step, not a
+research question.
+
+### Recommendation on what to evaluate
+
+1. **MuSiQue-Full dev** (2,417 ids × 2 = 4,834 records), not Ans — Ans has no
+   contrast questions, and abstention is the thing this benchmark is uniquely good
+   for.
+2. **Open-domain over the constructed corpus**, reported separately from BCP.
+3. **Answerable exclusion applied**, with the rule stated: unanswerable records are
+   scored on abstention, not on answer EM.
+
+### Status
+
+**Blocked on a build, not on a decision.** The corpus does not exist yet. It is
+approximately 105K paragraphs — the same order as BrowseComp-Plus, so the same
+BM25 store indexes it and the same calibration script applies.
+
+Nothing in Week 5 can run on MuSiQue until that corpus exists.

@@ -20,16 +20,16 @@ browsecomp_plus,C-07,Discrete coverage distribution at K=10,full distribution an
 browsecomp_plus,D-01,Corpus downloaded and checksummed,sha256 recorded,pass: 7 shards 1.76GB, 100195 docs, per-file sha256 recorded,datasets/audit/reports/bcp_corpus_manifest.json
 browsecomp_plus,D-02,Index buildable by someone who did not write the steps,independent reproduction,not_run,
 browsecomp_plus,D-04,Build time and disk measured,figures recorded,not_run,
-musique,A-01,Official download reachable from registry URL,HTTP 200 and file list,not_run,
+musique,A-01,Official download reachable from registry URL,HTTP 200 and file list,pass: GitHub + Google Drive archive 272MB,datasets/audit/reports/MuSiQue_Full_Audit_Report.md
 musique,A-02,Dataset version identified,commit or revision tag not a branch,not_run,
-musique,A-03,Licence identified,SPDX id or exact name recorded,not_run,docs/research/datasets/license_matrix.md
+musique,A-03,Licence identified,SPDX id or exact name recorded,pass: CC BY 4.0 verified from repository LICENSE,docs/research/datasets/license_matrix.md
 musique,A-04,Redistribution rights determined,explicit answer for corpus and for derived artefacts,not_run,
-musique,A-05,Splits named,train/dev/test identified or absence stated,not_run,
+musique,A-05,Splits named,train/dev/test identified or absence stated,pass: train 19938 dev 2417 test 2459 (test is UNLABELLED),datasets/audit/reports/MuSiQue_Full_Audit_Report.md
 musique,A-06,Storage estimate,bytes from metadata or partial download,not_run,
 musique,B-MQ-01,Supporting-fact decompositions parse,every question decomposition parses,pass: 22355/22355 both splits,datasets/audit/reports/musique_audit.json
 musique,B-MQ-02,Hop count derivable,derived count matches hop_count where both exist,pass: id prefix and decomposition agree on all records,datasets/audit/reports/musique_audit.json
 musique,B-MQ-03,Paragraphs map to a corpus,answer paragraphs retrievable from a defined index,partial: support indices resolve within the per-question list; no corpus exists to map onto,datasets/audit/reports/musique_audit.json
-musique,B-MQ-04,Contrast questions identifiable,unanswerable questions distinguishable,not met: MuSiQue-Ans has zero unanswerable records; contrast questions live in MuSiQue-Full which was not downloaded,datasets/audit/reports/musique_audit.json
+musique,B-MQ-04,Contrast questions identifiable,unanswerable questions distinguishable,pass: MuSiQue-Full pairs each id with an answerable and a contrast record; 2417 dev and 19938 train pairs verified,datasets/audit/reports/musique_full_audit.json
 musique,B-MQ-05,Gold evidence unit stated,whether gold is paragraphs and whether that fits a coverage metric,pass with caveat: gold is the supporting paragraph indices; supports equal hop count exactly, but the 20-paragraph list is a reading task not an open-domain corpus,datasets/audit/reports/MuSiQue_Audit_Report.md
 musique,C-03,Hop distribution,counts for 2 3 and 4 hop,pass: dev 1252/760/405 train 14376/4387/1175,datasets/audit/reports/musique_audit.json
 musique,C-04,Missing or malformed records,count and nature recorded,pass: zero parse failures across 22355 records,datasets/audit/reports/musique_audit.json

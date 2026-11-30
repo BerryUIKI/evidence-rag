@@ -36,7 +36,7 @@ that is what this matrix is for.
 | Dataset | Licence (believed) | Use | Redistribute | Publish results | Status |
 |---|---|---|---|---|---|
 | **BrowseComp-Plus** | not stated on the dataset card as read | assumed permitted | **unknown** — corpus is scraped web documents | assumed permitted | **unverified** |
-| **MuSiQue** | repository licence — likely MIT or CC | assumed permitted | likely permitted for annotations; paragraphs are from Wikipedia | assumed permitted | **unverified** |
+| **MuSiQue** | **CC BY 4.0** (verified from the repository `LICENSE`) | permitted | **permitted with attribution** | permitted | **verified** |
 | **HotpotQA** | **CC BY-SA 4.0** (SPEC §5.3) | permitted | **permitted with attribution and share-alike** | permitted | licence known; **share-alike scope unverified** |
 | **AgenticRAGTracer** | not checked | — | — | — | **unverified** |
 | **LongBench v2** | not checked | — | — | — | **unverified** |
@@ -86,11 +86,17 @@ has checked, state terms for redistribution of the corpus. **Checking this is
 `A-04` in `audit_plan.md` and it is a Gate 2a prerequisite** — not because
 redistribution is planned, but because derived artefacts are.
 
-### MuSiQue
+### MuSiQue — verified 2026-12-01
 
-The annotations are the repository's; the paragraphs are Wikipedia's. Wikipedia
-text is CC BY-SA, which raises the same share-alike question as HotpotQA at a
-smaller scale. Recorded rather than resolved.
+The official repository ships `LICENSE` as **Attribution 4.0 International**
+(CC BY 4.0). That is a permissive-with-attribution licence, **not** share-alike —
+so the derived-artefact problem that applies to HotpotQA does not apply here.
+
+The paragraphs are Wikipedia text, which is itself CC BY-SA. The dataset's licence
+covers the annotations and the compilation; the underlying article text keeps its
+own terms. Since this project does not redistribute the corpus (`.gitignore`
+excludes it) and will cite the source, this is compatible. Attribution to
+MuSiQue and to Wikipedia is required.
 
 ### The four unchecked datasets
 
