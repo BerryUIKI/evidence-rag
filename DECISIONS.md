@@ -1591,3 +1591,89 @@ there, 139,416 candidates here. The calibration will show by how much.
 Run the same K-curve calibration on MuSiQue. Its endpoint band is unknown and its
 gold counts differ from BCP's (2.65 paragraphs against 2.90 documents), so
 `gold_relative_coverage` needs its own calibration rather than inheriting BCP's.
+
+---
+
+## D-030 — MuSiQue calibration: low band, but near the boundary, and its MDE passes
+
+**Date:** 2026-12-01
+**Status:** Active
+**Affects:** D-023 (endpoint), D-024 (MDE), the two-benchmark design
+
+**Calibration.** 2,417 answerable records of MuSiQue-Full dev, over the constructed
+139,416-paragraph corpus. 2,417 contrast records skipped (null support indices).
+
+**B3 recall at K=10: 0.4887 → low band → `gold_relative_coverage`.** Same endpoint
+as BrowseComp-Plus, so the two-benchmark design does not split into two endpoints.
+
+| K | B1 | B3 |
+|---|---|---|
+| 5 | 0.3732 | 0.4109 |
+| 10 | 0.4256 | **0.4887** |
+| 20 | 0.4756 | 0.5592 |
+| 50 | 0.5383 | 0.6329 |
+| 100 | 0.5825 | 0.6695 |
+
+### The band is thin
+
+B3 reaches **0.5592 at K=20** — 0.041 below the 0.60 boundary — and **0.6329 at
+K=50**, inside the middle band. The rule is defined at K=10, so `low` is correct,
+but MuSiQue **sits near the boundary rather than comfortably below it**, unlike BCP
+at 0.0703.
+
+**This is the decision most likely to change when B3 is built with its reranker.**
+Reranking can only raise recall, and a 0.11 improvement at K=10 would move MuSiQue
+into the middle band. The reranker is not implemented (both calibrations used RRF
+only), so this is stated rather than resolved.
+
+### The two benchmarks are not the same problem — by a factor of 7
+
+| | BrowseComp-Plus | MuSiQue |
+|---|---|---|
+| B3 recall@10 | **0.0703** | **0.4887** |
+| gold per query | 2.90, **32.5% single-gold** | 2.65, **0% single-gold** |
+| gold = hop count | no | **yes, exactly** |
+| queries at full coverage | 3.5% | 14% |
+
+BCP's queries are riddles whose surface terms do not appear in the answer documents.
+MuSiQue's supporting paragraphs restate enough of the question that BM25 finds a
+third by lexical match alone. **A method improving BCP by 3 points and MuSiQue by 1
+has not improved by 2 on average** — it has done different things at different
+difficulties. This makes SPEC §4.3's prohibition quantitative.
+
+### MuSiQue's MDE passes where BCP's did not
+
+| | BCP | MuSiQue |
+|---|---|---|
+| paired sd (B3−B1) | 0.1682 | **0.2269** |
+| n | 830 | 2,417 |
+| **MDE at m=12** | **2.17** | **1.71** |
+| against a 2.0 threshold | **fails** | **passes** |
+
+MuSiQue has a larger paired sd but nearly three times the queries, and its outcome
+distribution is far less degenerate — 7 distinct values instead of binary-ish, with
+only 11% of queries at zero against BCP's 86.6%.
+
+**So the design is sound on MuSiQue and questionable on BCP.** That inverts the
+expected picture: the harder benchmark is the one whose power is in doubt.
+
+**One reading worth resisting:** this does not mean MuSiQue is the better benchmark.
+It means MuSiQue's *measurement instrument* is finer, because its questions are
+easier for the retriever. A benchmark can be well-powered and still be less
+informative about the thing ESAR claims to do.
+
+### Gold counts differ in kind
+
+**MuSiQue has zero single-gold queries** — gold count equals hop count exactly
+(1,252 / 760 / 405). Every query is missing at least one supporting paragraph even
+when fully solved, which is what hop structure means. BCP has 32.5% single-gold
+queries where coverage is binary, and that is the direct cause of its wide MDE.
+
+### Caveats
+
+1. **B3 is fused, not reranked**, in both calibrations. The band decision for
+   MuSiQue is the one most likely to flip.
+2. **The corpus is dataset-derived** (D-029) — 139K paragraphs, each present
+   because some question needed it. Easier than an unrestricted corpus.
+3. **Dev only** (D-027: test unlabelled).
+4. The comparison-count lever remains weak: MuSiQue m=12 → m=3 buys 0.21 points.
